@@ -1,0 +1,31 @@
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+/**
+ * Stare adrese sa lfkg.rs (Angular sajt) trajno vode na nove, da se ne izgube
+ * linkovi sa mreža i pozicije u pretrazi.
+ */
+const OLD_ROUTES: [string, string][] = [
+  ["/about", "/o-nama/"],
+  ["/mission", "/o-nama/"],
+  ["/donors", "/podrzi/"],
+  ["/competition", "/konkurs/"],
+  ["/competition/3", "/konkurs/"],
+  ["/competition/:id", "/konkurs/"],
+  ["/news", "/projekti/"],
+  ["/news/:id", "/projekti/"],
+];
+
+const nextConfig: NextConfig = {
+  trailingSlash: true,
+  async redirects() {
+    return OLD_ROUTES.flatMap(([source, destination]) => [
+      { source, destination, permanent: true },
+      { source: `${source}/`, destination, permanent: true },
+    ]);
+  },
+};
+
+export default withNextIntl(nextConfig);

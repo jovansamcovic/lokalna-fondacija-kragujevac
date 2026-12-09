@@ -1,0 +1,115 @@
+"use client";
+
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { Link, usePathname } from "@/src/i18n/navigation";
+import { buttonClass } from "@/src/6-shared/ui/button";
+
+const NAV = [
+  { key: "konkurs", href: "/konkurs" },
+  { key: "projekti", href: "/projekti" },
+  { key: "oNama", href: "/o-nama" },
+] as const;
+
+export function Header() {
+  const t = useTranslations("Header");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <>
+      <a
+        href="#sadrzaj"
+        className="sr-only z-[60] rounded-full bg-indigo px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {t("skip")}
+      </a>
+      <header className="sticky top-0 z-50 bg-cream/92 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-10">
+          <Link href="/" aria-label={t("homeLabel")} className="flex items-center gap-3 no-underline">
+            <Image src="/brand/lfkg-znak.png" alt="" width={48} height={48} priority className="h-12 w-12" />
+            <span className="font-alt text-[14px] leading-[1.05] font-extrabold text-[#1f2128]">
+              {locale === "sr-Latn" ? "Lokalna fondacija" : "Локална фондација"}
+              <br />
+              <span className="text-[20px]">{locale === "sr-Latn" ? "Kragujevac" : "Крагујевац"}</span>
+            </span>
+          </Link>
+
+          <nav aria-label={t("navLabel")} className="hidden items-center gap-8 text-[16px] font-semibold lg:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={[
+                  "py-1 no-underline",
+                  isActive(item.href) ? "border-b-[3px] border-orange" : "hover:text-peri-ink",
+                ].join(" ")}
+              >
+                {t(`nav.${item.key}`)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <nav aria-label={t("scriptLabel")} className="flex rounded-full bg-fog p-1 text-[13px] font-bold">
+              {(["sr-Cyrl", "sr-Latn"] as const).map((code) => (
+                <Link
+                  key={code}
+                  href={pathname}
+                  locale={code}
+                  hrefLang={code}
+                  aria-current={code === locale ? "true" : undefined}
+                  className={[
+                    "grid min-h-9 min-w-11 place-items-center rounded-full px-2 no-underline",
+                    code === locale ? "bg-indigo text-cream" : "text-indigo hover:text-peri-ink",
+                  ].join(" ")}
+                >
+                  {code === "sr-Cyrl" ? t("cyr") : t("lat")}
+                </Link>
+              ))}
+            </nav>
+            <Link href="/podrzi" className={buttonClass("orange", "min-h-12 px-6 max-sm:hidden")}>
+              {t("cta")}
+            </Link>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobilni-meni"
+              onClick={() => setOpen((value) => !value)}
+              className="grid h-12 w-12 place-items-center rounded-full bg-indigo text-cream lg:hidden"
+            >
+              <span className="sr-only">{open ? t("close") : t("menu")}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2">
+                {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {open && (
+          <nav id="mobilni-meni" aria-label={t("navLabel")} className="border-t border-indigo/10 bg-cream px-5 pb-6 lg:hidden">
+            <ul className="m-0 flex list-none flex-col p-0">
+              {[...NAV, { key: "podrzi", href: "/podrzi" } as const].map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="block border-b border-indigo/10 py-4 font-alt text-[22px] font-extrabold no-underline"
+                  >
+                    {item.key === "podrzi" ? t("cta") : t(`nav.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </header>
+    </>
+  );
+}
