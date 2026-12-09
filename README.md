@@ -1,7 +1,7 @@
 # lfkg.rs
 
-Sajt Lokalne fondacije Kragujevac. Napravljen po uzoru na
-[ana-mijatovic](https://github.com/jovansamcovic/ana-mijatovic): isti stek i iste konvencije.
+Sajt Lokalne fondacije Kragujevac. 
+
 
 - **Next.js 16** (App Router, `proxy.ts` umesto `middleware.ts`)
 - **React 19**, **TypeScript**
