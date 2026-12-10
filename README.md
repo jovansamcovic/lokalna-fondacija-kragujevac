@@ -37,7 +37,7 @@ Dok fotografija ne postoji, kartica projekta prikazuje boju i broj, pa sajt radi
 
 | Ruta | Sadržaj |
 | --- | --- |
-| `/` | Tura bez skrola u šest stanica: spomenik „Prekinuti let” → ti doniraš → ×2 → projekti na Google mapi → krug solidarnosti (ogrlica projekata, dva zatvorena konkursa i treći otvoren) → tvoj red. Kroz stanice vodi desna ivica ekrana (na telefonu kosi pojas na dnu), a tu su i linija stanica, tastatura, prevlačenje prstom i točkić. Prijatelji fondacije su u traci na dnu; footer se na naslovnoj ne prikazuje, kontakt je na poslednjoj stanici. |
+| `/` | Uvod sa spomenikom „Prekinuti let” i trakom trećeg konkursa → traka prijatelja fondacije → krug solidarnosti (koraci i tegla ×2) → projekti na Google mapi → krug konkursa (ogrlica od 15 projekata, treći otvoren) → izdvojeni projekti → poziv na donaciju. Obično skrolovanje; animacije počnu kad sekcija uđe u ekran. |
 | `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
 | `/projekti/` | Zid polaroida sa svih 15 projekata, filter po konkursu |
 | `/projekti/[slug]/` | Priča o projektu (posebna stranica za svaki projekat, dobra za pretragu) |
@@ -75,7 +75,7 @@ src/
   2-pages/                    sastavljanje stranica
   3-widgets/donation          izbor iznosa + IPS QR kod (client)
   3-widgets/project-wall      zid polaroida sa filterom (client)
-  3-widgets/home-story        naslovna kao tura bez skrola: stanice, navigacija (ivica ekrana, linija), Google mapa, krug solidarnosti (client)
+  3-widgets/home-story        interaktivni deo naslovne: uvod, prijatelji, tegla ×2, Google mapa, krug konkursa (client)
   4-features/header, footer   footer: „Prijatelji fondacije“ i Made with ♥ by Jovan Samčović
   4-features/competition-note zakačena žuta cedulja sa odbrojavanjem
   4-features/project-card     polaroid

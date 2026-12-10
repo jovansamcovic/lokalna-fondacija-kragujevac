@@ -90,97 +90,12 @@ details[open] .faq-sign {
 
 @layer components {
 /* ————————————————————————————————————————————————
-   Početna kao priča (src/3-widgets/home-story)
-   Svaki segment je visok tačno koliko ekran ispod zaglavlja;
-   listanje po segmentima radi use-segment-pager.ts.
+   Naslovna (src/3-widgets/home-story): obično skrolovanje,
+   animacije sekcije počnu kad ona uđe u ekran (use-reveal.ts → data-on).
    ———————————————————————————————————————————————— */
-/* Na naslovnoj se stranica ne skroluje: tura zauzima ekran ispod zaglavlja, a footer se ne prikazuje
-   (prijatelji fondacije su u donjoj traci, kontakt na poslednjoj stanici). :has() radi i pre nego što se učita JS. */
-html:has(.story-tour),
-html:has(.story-tour) body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-html:has(.story-tour) body > footer,
-html:has(.story-tour) main#sadrzaj ~ footer {
-  display: none;
-}
 
 html.story-lock {
   overflow: hidden;
-}
-
-.story-tour {
-  --tr-hdr: 76px;
-  --tr-bar: 86px;
-  --tr-friends: 32px;
-  --tr-edge: 132px;
-  --tr-rail: 0px;
-}
-
-.tr-stage {
-  position: fixed;
-  top: var(--tr-hdr);
-  left: var(--tr-rail);
-  right: var(--tr-edge);
-  bottom: calc(var(--tr-bar) + var(--tr-friends) + env(safe-area-inset-bottom));
-  overflow: hidden;
-  z-index: 20;
-}
-
-.tr-step {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: clamp(8px, 2.4svh, 32px) 0;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateX(70px);
-  transition: opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.6s;
-}
-
-.tr-step.tr-on {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s 0.12s, transform 0.7s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tr-step.tr-past {
-  transform: translateX(-70px);
-}
-
-.story-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(14px, 3svh, 64px);
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-@media (min-width: 640px) {
-  .story-inner {
-    padding: 0 40px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .story-inner {
-    column-gap: clamp(40px, 5vw, 96px);
-  }
-}
-
-.st-h1 {
-  font-size: clamp(30px, min(5.2vw, 6.2svh), 78px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 
 .st-h2 {
@@ -205,42 +120,6 @@ html.story-lock {
 .st-lead {
   font-size: clamp(15px, 2.2svh, 20px);
   line-height: 1.5;
-}
-
-.st-btn {
-  min-height: clamp(46px, 6.4svh, 56px);
-  padding-inline: clamp(18px, 2.4vw, 28px);
-  font-size: clamp(15px, 2svh, 17px);
-}
-
-/* Spomenik na naslovnoj: na telefonu iznad teksta, nizak; na velikom ekranu do 60% visine. */
-.st-monument {
-  max-height: min(24svh, 280px);
-}
-
-/* Nizak telefon: uvodni pasus se ne vidi, da cela naslovna stane na ekran. */
-@media (max-width: 1023px) and (max-height: 760px) {
-  .st-hero-lead,
-  .st-optional {
-    display: none !important;
-  }
-}
-
-@media (min-width: 1024px) {
-  .st-monument {
-    max-height: min(64svh, 600px);
-  }
-}
-
-/* Mapa */
-.st-map-box {
-  height: clamp(170px, 32svh, 380px);
-}
-
-@media (min-width: 1024px) {
-  .st-map-box {
-    height: min(60svh, 560px);
-  }
 }
 
 .st-map-fallback {
@@ -277,43 +156,8 @@ html.story-lock {
   font-size: 13px;
 }
 
-.st-chips {
-  scrollbar-width: none;
-}
-
-.st-chips::-webkit-scrollbar {
-  display: none;
-}
-
-/* Kratak ekran (telefon položen, mali telefon): sakrij sporedni tekst uz mapu. */
-@media (max-width: 1023px) and (max-height: 700px) {
-  .st-map-text {
-    display: none !important;
-  }
-}
-
-/* Telefon položen: tekst i slika jedno pored drugog, da segment stane u nisku visinu. */
-@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
-  .story-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 28px;
-  }
-  .st-monument {
-    max-height: 50svh;
-  }
-  .st-caption,
-  .st-kicker {
-    display: none !important;
-  }
-  .st-map-box {
-    height: 43svh;
-  }
-  .story-inner .st-circle {
-    max-width: 66svh;
-  }
-}
-
 /* Klizač za iznos */
+
 .st-range {
   height: 44px;
   accent-color: var(--color-peri-ink);
@@ -321,11 +165,6 @@ html.story-lock {
 }
 
 /* Tegle i novčići */
-.st-jar-lg {
-  --coin: clamp(30px, 5svh, 44px);
-  --jar-w: calc(var(--coin) * 4 + 22px);
-  --jar-h: calc(var(--coin) * 5.2);
-}
 
 .st-jar-sm {
   --coin: clamp(24px, 4svh, 38px);
@@ -394,6 +233,7 @@ html.story-lock {
 }
 
 /* Ulazak teksta */
+
 .st-reveal > * {
   opacity: 0;
   transform: translateY(18px);
@@ -404,9 +244,13 @@ html.story-lock {
 }
 
 [data-on] .st-reveal > :nth-child(2) { animation-delay: 0.12s; }
+
 [data-on] .st-reveal > :nth-child(3) { animation-delay: 0.24s; }
+
 [data-on] .st-reveal > :nth-child(4) { animation-delay: 0.36s; }
+
 [data-on] .st-reveal > :nth-child(5) { animation-delay: 0.48s; }
+
 [data-on] .st-reveal > :nth-child(6) { animation-delay: 0.6s; }
 
 @keyframes st-up {
@@ -417,6 +261,7 @@ html.story-lock {
 }
 
 /* Crtež: obrisi se iscrtavaju, boje se pojave posle */
+
 .st-art .st-draw {
   fill: none;
   stroke: var(--color-indigo);
@@ -459,9 +304,10 @@ html.story-lock {
 }
 
 /* Krug solidarnosti: ogrlica projekata */
+
 .st-circle {
   width: 100%;
-  max-width: min(560px, 66svh);
+  max-width: 560px;
   margin: 0 auto;
 }
 
@@ -470,12 +316,6 @@ html.story-lock {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-
-@media (max-width: 1023px) {
-  .st-circle {
-    max-width: min(380px, 35svh);
-  }
 }
 
 .st-c-arc {
@@ -610,32 +450,8 @@ html.story-lock {
   fill: var(--color-peri-ink);
 }
 
-.st-c-pick {
-  min-height: 48px;
-  margin-top: 6px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-indigo-700);
-}
-
-.st-c-pick b {
-  display: block;
-  font-family: var(--font-hand);
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 1.1;
-  color: var(--color-indigo);
-}
-
-/* Na dodir zrno odmah otvara karticu projekta, pa natpis ispod kruga nije potreban. */
-@media (hover: none), (max-width: 1023px) {
-  .st-c-pick {
-    display: none;
-  }
-}
-
 /* Vremenska linija konkursa */
+
 .st-tl {
   position: relative;
   margin: clamp(14px, 3svh, 36px) 0 0;
@@ -781,6 +597,7 @@ html.story-lock {
 }
 
 /* Kartica projekta */
+
 .st-sheet {
   opacity: 0;
   visibility: hidden;
@@ -842,545 +659,195 @@ html.story-lock {
   .st-sheet-box {
     animation: none !important;
   }
-  .tr-friends-track {
-    animation: none !important;
-  }
+
 }
 
-/* ——— Navigacija ture ——— */
-.tr-edge {
-  position: fixed;
-  top: var(--tr-hdr);
-  right: 0;
-  bottom: calc(var(--tr-friends) + env(safe-area-inset-bottom));
-  z-index: 30;
-  width: var(--tr-edge);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 0 0 0 26px;
-  overflow: hidden;
-  color: var(--color-indigo);
-  text-align: left;
-  background: var(--nc, var(--color-sun));
-  clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%);
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.45s;
-  cursor: pointer;
-}
-
-.tr-vert {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
-  transition: opacity 0.25s;
-}
-
-.tr-edge small {
-  font-family: var(--font-cond);
-  font-size: 12px;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-indigo-700);
-}
-
-.tr-edge small span {
-  color: var(--color-indigo);
-}
-
-.tr-edge b {
-  font-family: var(--font-cond);
-  font-weight: 700;
-  font-size: clamp(22px, 3.2svh, 32px);
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.tr-ar {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-indigo);
-  color: var(--nc, var(--color-sun));
-  box-shadow: 0 10px 18px -10px rgba(36, 22, 110, 0.7);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tr-ar svg {
-  width: 26px;
-  height: 26px;
-}
-
-.tr-pulse .tr-ar {
-  animation: tr-nudge 1.6s ease-in-out infinite;
-}
-
-@keyframes tr-nudge {
-  50% {
-    transform: translateX(5px);
-  }
-}
-
-.tr-peek {
-  position: absolute;
-  left: 60px;
-  right: 30px;
-  top: 50%;
-  opacity: 0;
-  transform: translate(40px, -50%);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
-  pointer-events: none;
-}
-
-.tr-peek small {
-  display: block;
-  margin-bottom: 8px;
-}
-
-.tr-peek b {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 36px;
-  white-space: normal;
-}
-
-.tr-peek em {
-  display: block;
-  font-family: var(--font-hand);
-  font-style: normal;
-  font-size: 27px;
-  line-height: 1.1;
-  color: var(--color-indigo-700);
-}
-
-.tr-edge:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 4px var(--color-indigo);
-}
-
-@media (hover: hover) and (min-width: 861px) {
-  .tr-edge:hover:not([data-rest]) {
-    width: 340px;
-  }
-  .tr-edge:hover:not([data-rest]) .tr-vert {
-    opacity: 0;
-  }
-  .tr-edge:hover:not([data-rest]) .tr-peek {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
-  .tr-edge:hover:not([data-rest]) .tr-ar {
-    transform: translate(110px, 120px);
-  }
-}
-
-.tr-edge[data-go] {
-  animation: tr-sweep 0.55s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes tr-sweep {
-  45% {
-    width: 100vw;
-  }
-}
-
-.tr-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 25;
-  display: grid;
-  grid-template-rows: var(--tr-bar) var(--tr-friends);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-cream);
-  border-top: 1.5px solid rgba(36, 22, 110, 0.1);
-}
-
-.tr-bar {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  padding: 0 calc(var(--tr-edge) + 24px) 0 max(4vw, 16px);
-}
-
-.tr-back {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  color: var(--color-indigo);
-  background: transparent;
-  box-shadow: inset 0 0 0 2px rgba(36, 22, 110, 0.18);
-  transition: box-shadow 0.2s, transform 0.2s;
-}
-
-.tr-back svg {
-  width: 22px;
-  height: 22px;
-}
-
-.tr-back:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 2px var(--color-indigo);
-  transform: translateX(-2px);
-}
-
-.tr-back:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.tr-line {
+/* ——— Naslovna: dodatni delovi ——— */
+.st-steps {
   position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 48px;
-  margin-bottom: 14px;
+  display: grid;
+  gap: 26px;
 }
 
-.tr-line::before,
-.tr-fill {
+.st-steps::before {
   content: "";
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 50%;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 4px;
-  background: rgba(36, 22, 110, 0.12);
+  left: 34px;
+  top: 40px;
+  bottom: 40px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--color-orange), var(--color-peri-ink), var(--color-leaf), var(--color-sun));
+  opacity: 0.5;
 }
 
-.tr-fill {
-  right: auto;
-  width: calc((100% - 24px) * var(--p, 0));
-  background: linear-gradient(90deg, var(--color-orange), var(--color-sun), var(--color-leaf), var(--color-peri-ink));
-  transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.tr-stn {
+.st-steps li {
   position: relative;
-  z-index: 1;
   display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  opacity: 0;
+  transform: translateY(18px);
 }
 
-.tr-stn i {
+[data-on] .st-steps li {
+  animation: st-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) forwards;
+}
+
+.st-steps li > span {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  border: 3px solid rgba(36, 22, 110, 0.25);
   background: var(--color-cream);
-  font: normal 700 0 var(--font-cond);
-  color: var(--color-indigo);
-  transition: all 0.3s;
+  box-shadow: inset 0 0 0 3px currentColor;
+  font-size: 34px;
 }
 
-.tr-stn.tr-done i {
-  background: var(--color-indigo);
-  border-color: var(--color-indigo);
-}
-
-.tr-stn.tr-cur i {
-  width: 24px;
-  height: 24px;
-  background: var(--color-sun);
-  border-color: var(--color-indigo);
-  box-shadow: 0 0 0 6px rgba(244, 207, 99, 0.35);
-}
-
-.tr-stn span {
-  position: absolute;
-  top: 34px;
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-indigo-700);
-}
-
-.tr-stn.tr-cur span {
-  color: var(--color-indigo);
+.st-steps h3 {
+  margin: 10px 0 4px;
+  font-family: var(--font-alt);
+  font-size: clamp(20px, 2vw, 24px);
   font-weight: 800;
+  line-height: 1.15;
 }
 
-.tr-friends {
+.st-steps p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.st-calc {
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 30px 50px -36px rgba(36, 22, 110, 0.5), inset 0 0 0 1.5px rgba(36, 22, 110, 0.06);
+}
+
+.st-map-box {
+  height: clamp(340px, 46vw, 560px);
+}
+
+.st-facts > div {
+  background: var(--color-indigo);
+}
+
+.st-facts .tag {
+  color: var(--color-indigo);
+}
+
+/* Prijatelji fondacije: žuta traka odmah ispod uvoda */
+.fr-band {
   display: flex;
   align-items: center;
+  min-height: 64px;
   overflow: hidden;
-  background: var(--color-indigo);
-  color: var(--color-cream);
-  font-size: 13px;
-  font-weight: 700;
+  background: var(--color-sun);
+  border-block: 2px solid var(--color-indigo);
 }
 
-.tr-friends-label {
+.fr-label {
   flex: none;
-  padding: 0 14px 0 max(4vw, 16px);
-  font-family: var(--font-cond);
-  font-size: 14px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 0 22px 0 max(4vw, 20px);
+  background: var(--color-indigo);
   color: var(--color-sun);
+  font-family: var(--font-cond);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
 }
 
-.tr-friends-wrap {
+.fr-wrap {
   flex: 1;
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
 }
 
-.tr-friends-track {
+.fr-track {
   display: flex;
   width: max-content;
-  animation: tr-marquee 38s linear infinite;
+  animation: fr-marquee 40s linear infinite;
 }
 
-.tr-friends-wrap:hover .tr-friends-track,
-.tr-friends-wrap:focus-within .tr-friends-track {
+.fr-wrap:hover .fr-track,
+.fr-wrap:focus-within .fr-track {
   animation-play-state: paused;
 }
 
-.tr-friends ul {
+.fr-band ul {
   display: flex;
-  gap: 28px;
+  gap: 30px;
   margin: 0;
-  padding: 0 28px 0 0;
+  padding: 0 30px 0 0;
   list-style: none;
 }
 
-.tr-friends li {
+.fr-band li {
   white-space: nowrap;
+  font-family: var(--font-alt);
+  font-size: 18px;
+  font-weight: 800;
 }
 
-.tr-friends li::before {
+.fr-band li::before {
   content: "✦";
-  margin-right: 28px;
-  color: var(--color-sun);
-  opacity: 0.7;
+  margin-right: 30px;
+  color: var(--color-orange);
 }
 
-.tr-friends a {
-  color: var(--color-sun);
-  text-decoration: none;
-}
-
-.tr-friends a:hover {
+.fr-band a {
+  color: var(--color-indigo);
   text-decoration: underline;
+  text-decoration-color: var(--color-orange);
+  text-underline-offset: 4px;
 }
 
-@keyframes tr-marquee {
+@keyframes fr-marquee {
   to {
     transform: translateX(-50%);
   }
 }
 
-/* Poslednja stanica: dve kartice */
-.st-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 2vw, 20px);
-}
-
-.st-card {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(6px, 1.4svh, 12px);
-  padding: clamp(16px, 2.8svh, 30px);
-  border-radius: 26px;
-  opacity: 0;
-  transform: translateY(30px) rotate(-1.5deg);
-}
-
-.st-card-alt {
-  transform: translateY(30px) rotate(1.5deg);
-}
-
-[data-on] .st-card {
-  animation: st-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) forwards;
-}
-
-.st-card h3 {
-  margin: 0;
-  font-family: var(--font-cond);
-  font-size: clamp(26px, 4.4svh, 46px);
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.st-card p {
-  margin: 0;
-  font-size: clamp(13px, 1.9svh, 16px);
-  font-weight: 600;
-}
-
-.st-card-meta {
-  color: var(--color-indigo-700);
-}
-
-.st-card .st-btn {
-  margin-top: auto;
-  align-self: flex-start;
-}
-
-@media (max-width: 520px) {
-  .st-cards {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 639px) {
+  .fr-label {
+    font-size: 15px;
+    padding-right: 18px;
   }
-  .st-card .st-btn {
-    align-self: stretch;
+  .fr-band li {
+    font-size: 16px;
+  }
+  .st-steps li {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .st-steps li > span {
+    width: 56px;
+    height: 56px;
+    font-size: 26px;
+  }
+  .st-steps::before {
+    left: 26px;
   }
 }
 
-/* Telefon položen: niža traka i uža ivica */
-@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
-  .story-tour {
-    --tr-bar: 58px;
-    --tr-friends: 26px;
-    --tr-edge: 96px;
-  }
-  .tr-stn span {
-    display: none;
-  }
-  .tr-line {
-    margin-bottom: 0;
-  }
-  .tr-ar {
-    width: 46px;
-    height: 46px;
-  }
-}
-
-/* Telefon i tablet uspravno: linija stanica ide uspravno uz levu ivicu,
-   a sledeća stanica je kosi pojas preko dna ekrana. */
-@media (max-width: 860px) and (orientation: portrait) {
-  .story-tour {
-    --tr-bar: 78px;
-    --tr-edge: 0px;
-    --tr-rail: 46px;
-  }
-  .tr-stage .story-inner {
-    padding-left: 10px;
-  }
-  .tr-dock {
-    background: transparent;
-    border: 0;
-    pointer-events: none;
-  }
-  .tr-friends {
-    grid-row: 2;
-    pointer-events: auto;
-  }
-  .tr-bar {
-    position: fixed;
-    left: 0;
-    bottom: calc(var(--tr-friends) + env(safe-area-inset-bottom));
-    height: var(--tr-bar);
-    padding: 12px 0 0 14px;
-    z-index: 31;
-  }
-  .tr-back {
-    pointer-events: auto;
-    background: rgba(248, 245, 236, 0.8);
-  }
-  .tr-line {
-    position: fixed;
-    left: 7px;
-    top: calc(var(--tr-hdr) + 14px);
-    bottom: calc(var(--tr-bar) + var(--tr-friends) + env(safe-area-inset-bottom) + 14px);
-    width: 32px;
-    height: auto;
-    margin: 0;
-    flex-direction: column;
-    pointer-events: auto;
-  }
-  .tr-line::before,
-  .tr-fill {
-    left: 50%;
-    right: auto;
-    top: 12px;
-    bottom: 12px;
-    width: 4px;
-    height: auto;
-    margin: 0 0 0 -2px;
-  }
-  .tr-fill {
-    bottom: auto;
-    height: calc((100% - 24px) * var(--p, 0));
-    background: linear-gradient(180deg, var(--color-orange), var(--color-sun), var(--color-leaf), var(--color-peri-ink));
-  }
-  .tr-stn i {
-    width: 22px;
-    height: 22px;
-    font-size: 11px;
-    color: rgba(36, 22, 110, 0.45);
-  }
-  .tr-stn.tr-done i {
-    color: var(--color-cream);
-  }
-  .tr-stn.tr-cur i {
-    width: 30px;
-    height: 30px;
-    font-size: 14px;
-    color: var(--color-indigo);
-    box-shadow: 0 0 0 5px rgba(244, 207, 99, 0.35);
-  }
-  .tr-stn span {
-    display: none;
-  }
-  .tr-edge {
-    top: auto;
-    left: 0;
-    width: auto;
-    height: var(--tr-bar);
-    z-index: 24;
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 14px 14px 0 78px;
-    clip-path: polygon(0 16px, 100% 0, 100% 100%, 0 100%);
-  }
-  .tr-vert {
-    writing-mode: horizontal-tb;
+@media (prefers-reduced-motion: reduce) {
+  .st-steps li {
+    opacity: 1;
     transform: none;
-    align-items: flex-start;
-    gap: 4px;
+    animation: none !important;
   }
-  .tr-edge b {
-    font-size: 22px;
-  }
-  .tr-ar {
-    width: 48px;
-    height: 48px;
-  }
-  .tr-peek {
-    display: none;
-  }
-  .tr-edge[data-go] {
+  .fr-track {
     animation: none;
   }
-  .st-jar-sm {
-    --coin: clamp(20px, 3.4svh, 30px);
-  }
-  /* Sporedno (×2 nalepnica, dugme uz vremensku liniju) – isto je dostupno na drugim stanicama. */
-  .st-optional {
-    display: none !important;
+  .fr-wrap {
+    overflow-x: auto;
   }
 }
 }
