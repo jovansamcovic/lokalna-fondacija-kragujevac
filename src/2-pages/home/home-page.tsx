@@ -1,22 +1,21 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 
 import { HomeStory, type StoryProject, type StoryRound } from "@/src/3-widgets/home-story";
-import { CompetitionNote } from "@/src/4-features/competition-note";
 import { ARCHIVE, CURRENT_COMPETITION } from "@/src/5-entities/competition";
 import { FRIENDS } from "@/src/5-entities/friend";
 import { PROJECTS } from "@/src/5-entities/project";
 import { projectPhoto } from "@/src/5-entities/project/lib/photo";
+import { ORG } from "@/src/6-shared/config";
 import { inScript } from "@/src/6-shared/lib/translit";
 
 /** Iste boje kao polaroidi bez fotografije (project-card). */
 const COLORS = ["bg-peri", "bg-orange", "bg-leaf", "bg-sun"];
 
 /**
- * Naslovna kao priča u šest segmenata: ideja → ti doniraš → ×2 → projekti na mapi
- * → krug solidarnosti (ogrlica projekata po konkursima) → tvoj red. Kroz segmente se lista jedan po jedan.
+ * Naslovna kao tura bez skrola, u šest stanica: ideja → ti doniraš → ×2 → projekti na mapi
+ * → krug solidarnosti (ogrlica projekata po konkursima) → tvoj red. Kroz stanice vodi strelica na ivici ekrana.
  */
 export async function HomePage() {
-  const t = await getTranslations("Home");
   const locale = await getLocale();
 
   const projects: StoryProject[] = inScript(locale, PROJECTS).map((project, index) => ({
@@ -56,18 +55,7 @@ export async function HomePage() {
       maxRsd={CURRENT_COMPETITION.maxRsd}
       deadline={CURRENT_COMPETITION.deadline}
       deadlineLabel={deadlineLabel}
-      note={
-        <CompetitionNote
-          title={t("noteTitle")}
-          rows={[
-            { tag: t("noteRows.who"), color: "bg-leaf", text: t("noteRows.whoText") },
-            { tag: t("noteRows.how"), color: "bg-orange", text: t("noteRows.howText") },
-          ]}
-          untilTag={t("noteRows.until")}
-          deadlineLabel={deadlineLabel}
-          deadline={CURRENT_COMPETITION.deadline}
-        />
-      }
+      email={ORG.email}
     />
   );
 }

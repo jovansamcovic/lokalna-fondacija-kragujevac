@@ -7,13 +7,13 @@ import { Link } from "@/src/i18n/navigation";
 import { buttonClass } from "@/src/6-shared/ui/button";
 import { DaysLeft } from "@/src/6-shared/ui/countdown";
 
-import { useFitSegments, useSegmentPager, useSegmentVisibility } from "./lib/use-segment-pager";
+import { useFitSteps, useTour } from "./lib/use-tour";
 import type { StoryFriend, StoryProject, StoryRound } from "./model/types";
-import { Dock } from "./ui/dock";
 import { Monument } from "./ui/monument";
 import { ProjectSheet } from "./ui/project-sheet";
 import { ProjectsMap } from "./ui/projects-map";
 import { SolidarityCircle } from "./ui/solidarity-circle";
+import { TourNav } from "./ui/tour-nav";
 
 export type { StoryFriend, StoryProject, StoryRound } from "./model/types";
 
@@ -25,8 +25,7 @@ type Props = {
   maxRsd: number;
   deadline: string;
   deadlineLabel: string;
-  /** Žuta cedulja konkursa (server komponenta), prikazuje se na većim ekranima. */
-  note: ReactNode;
+  email: string;
 };
 
 const fmt = new Intl.NumberFormat("sr-RS");
@@ -51,17 +50,32 @@ function useCountUp(to: number, run: boolean, from = 0, ms = 1400) {
   return value;
 }
 
-/** Početna kao priča: šest segmenata preko celog ekrana, kroz koje se lista jedan po jedan. */
-export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline, deadlineLabel, note }: Props) {
+/** Jedna stanica ture: vidljiva je samo tekuća, ostale su van ekrana i nedostupne (inert). */
+function Step({ index, current, labelledBy, children }: { index: number; current: number; labelledBy: string; children: ReactNode }) {
+  const on = index === current;
+  return (
+    <section
+      data-step
+      data-on={on ? "" : undefined}
+      className={["tr-step", on ? "tr-on" : "", index < current ? "tr-past" : ""].join(" ")}
+      aria-labelledby={labelledBy}
+      aria-hidden={!on}
+      inert={!on}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** Početna kao tura bez skrola: šest stanica kruga solidarnosti, kroz koje vodi strelica na ivici ekrana. */
+export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline, deadlineLabel, email }: Props) {
   const t = useTranslations("Story");
   const home = useTranslations("Home");
   const common = useTranslations("Common");
-  const root = useRef<HTMLDivElement>(null);
-  const { active, visit: entered, footerInView, goTo } = useSegmentPager(root);
-  useSegmentVisibility(root);
-  useFitSegments(root);
-
+  const stage = useRef<HTMLDivElement>(null);
   const names = t.raw("nav") as string[];
+  const { current: active, visit: entered, go: goTo, goNext, goPrev } = useTour(names.length, stage);
+  useFitSteps(stage);
   const [amount, setAmount] = useState(1000);
   const [selected, setSelected] = useState<StoryProject | null>(null);
   const closeSheet = useCallback(() => setSelected(null), []);
@@ -72,9 +86,10 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
   const wide = projects.filter((p) => !p.position);
 
   return (
-    <div ref={root} className="story">
+    <div className="story-tour">
+      <div ref={stage} className="tr-stage" role="region" aria-live="polite">
       {/* 1 · IDEJA */}
-      <section data-seg className="story-seg" aria-labelledby="prica-naslov">
+      <Step index={0} current={active} labelledBy="prica-naslov">
         <div className="story-inner lg:grid-cols-[1.1fr_0.9fr]">
           <div className="st-reveal">
             <p className="m-0 inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-2 text-[14px] font-extrabold shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)]">
@@ -87,7 +102,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             <p className="st-lead st-hero-lead m-0 mt-[1.6svh] max-w-[540px] font-medium">{t("hero.lead")}</p>
             <div className="mt-[3svh] flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onClick={() => goTo(1)} className={buttonClass("dark", "st-btn")}>
-                {t("hero.cta")} ↓
+                {t("hero.cta")} →
               </button>
               <Link href="/konkurs" className="min-h-11 content-center text-[15px] font-bold text-indigo-700 underline underline-offset-4">
                 {t("hero.skip")}
@@ -101,10 +116,10 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             </figcaption>
           </figure>
         </div>
-      </section>
+      </Step>
 
       {/* 2 · TI DONIRAŠ */}
-      <section data-seg className="story-seg" aria-labelledby="prica-ti">
+      <Step index={1} current={active} labelledBy="prica-ti">
         <div className="story-inner lg:grid-cols-2">
           <div className="st-reveal">
             <p className="st-kicker">{t("give.step")}</p>
@@ -130,10 +145,10 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             <Jar label={t("give.jar")} count={coins} runKey={active === 1 ? entered : -1} />
           </div>
         </div>
-      </section>
+      </Step>
 
       {/* 3 · ×2 */}
-      <section data-seg className="story-seg" aria-labelledby="prica-dupla">
+      <Step index={2} current={active} labelledBy="prica-dupla">
         <div className="story-inner lg:grid-cols-2">
           <div className="st-reveal">
             <p className="st-kicker">{t("double.step")}</p>
@@ -153,10 +168,10 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             <Jar label={t("double.partner")} count={coins} runKey={active === 2 ? entered : -1} small partner wait={1.3} />
           </div>
         </div>
-      </section>
+      </Step>
 
       {/* 4 · IDEJE U GRADU */}
-      <section data-seg className="story-seg" aria-labelledby="prica-mapa">
+      <Step index={3} current={active} labelledBy="prica-mapa">
         <div className="story-inner lg:grid-cols-[0.85fr_1.15fr]">
           <div className="st-reveal">
             <p className="st-kicker">{t("map.step")}</p>
@@ -197,10 +212,10 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             </div>
           </div>
         </div>
-      </section>
+      </Step>
 
       {/* 5 · DOSAD: krug solidarnosti – dva zatvorena luka, treći otvoren */}
-      <section data-seg className="story-seg" aria-labelledby="prica-krugovi">
+      <Step index={4} current={active} labelledBy="prica-krugovi">
         <div className="story-inner lg:grid-cols-2">
           <SolidarityCircle projects={projects} rounds={rounds} count={ideas} onSelect={setSelected} />
           <div className="st-reveal">
@@ -257,48 +272,59 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             </div>
           </div>
         </div>
-      </section>
+      </Step>
 
       {/* 6 · TVOJ RED */}
-      <section data-seg className="story-seg" aria-labelledby="prica-kraj">
+      <Step index={5} current={active} labelledBy="prica-kraj">
         <div className="story-inner lg:grid-cols-[1.1fr_0.9fr]">
           <div className="st-reveal">
             <p className="st-kicker">{t("final.kicker")}</p>
             <h2 id="prica-kraj" className="st-h2">{t("final.title")}</h2>
             <p className="st-lead m-0 mt-2 max-w-[520px]">{t("final.lead")}</p>
-            <div className="mt-[3svh] flex flex-wrap gap-2.5">
-              <Link href="/konkurs" className={buttonClass("orange", "st-btn")}>
+            <p className="m-0 mt-[2.4svh] text-[15px] font-semibold text-indigo-700">
+              {t("final.contact")}{" "}
+              <a href={`mailto:${email}`} className="font-bold text-indigo">
+                {email}
+              </a>
+            </p>
+            <Link href="/projekti" className="mt-1 inline-flex min-h-11 items-center font-bold text-indigo underline underline-offset-4">
+              {t("final.projects")} →
+            </Link>
+          </div>
+          <div className="st-cards">
+            <article className="st-card bg-sun" style={delay(0.3)}>
+              <h3>{t("final.ideaTitle")}</h3>
+              <p>
+                {fmt.format(minRsd)} – {fmt.format(maxRsd)} {common("rsd")} · {home("noteRows.whoText")}
+              </p>
+              <p className="st-card-meta">
+                {deadlineLabel} · <DaysLeft deadline={deadline} />
+              </p>
+              <Link href="/konkurs" className={buttonClass("dark", "st-btn")}>
                 {t("final.apply")} →
               </Link>
+            </article>
+            <article className="st-card st-card-alt bg-peri" style={delay(0.45)}>
+              <h3>{t("final.giveTitle")}</h3>
+              <p>{t("final.giveText")}</p>
               <Link href="/podrzi" className={buttonClass("sun", "st-btn")}>
-                {t("final.donate")}
+                {t("final.donate")} →
               </Link>
-              <Link href="/projekti" className={buttonClass("outline", "st-btn st-optional")}>
-                {t("final.projects")}
-              </Link>
-            </div>
+            </article>
           </div>
-          {/* Na telefonu sažeta cedulja, na većem ekranu cela. */}
-          <div className="rotate-[-1.5deg] border-[1.5px] border-indigo bg-sun p-4 shadow-[0_14px_26px_-16px_rgba(36,22,110,0.5)] lg:hidden">
-            <p className="m-0 font-alt text-[19px] font-extrabold">{home("noteTitle")}</p>
-            <dl className="m-0 mt-2.5 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1.5 text-[14px] leading-snug font-semibold">
-              <dt className="tag bg-leaf">{home("noteRows.who")}</dt>
-              <dd className="m-0">{home("noteRows.whoText")}</dd>
-              <dt className="tag bg-orange">{home("noteRows.how")}</dt>
-              <dd className="m-0 whitespace-nowrap">
-                {fmt.format(minRsd)} – {fmt.format(maxRsd)} {common("rsd")}
-              </dd>
-              <dt className="tag bg-cream">{home("noteRows.until")}</dt>
-              <dd className="m-0">
-                {deadlineLabel} · <DaysLeft deadline={deadline} />
-              </dd>
-            </dl>
-          </div>
-          <div className="hidden lg:block">{note}</div>
         </div>
-      </section>
+      </Step>
 
-      <Dock names={names} active={active} hidden={footerInView} friends={friends} onGo={goTo} />
+      </div>
+      <TourNav
+        names={names}
+        hints={t.raw("tour.hints") as string[]}
+        current={active}
+        friends={friends}
+        onGo={goTo}
+        onNext={goNext}
+        onPrev={goPrev}
+      />
       <ProjectSheet project={selected} onClose={closeSheet} />
     </div>
   );
