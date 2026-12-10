@@ -7,6 +7,7 @@ Sajt Lokalne fondacije Kragujevac.
 - **React 19**, **TypeScript**
 - **next-intl 4**: ćirilica (podrazumevano, `/`) i latinica (`/lat/`)
 - **Tailwind CSS 4**: boje i fontovi su teme u `app/globals.css`
+- **Mapa**: [MapLibre GL](https://maplibre.org) sa besplatnim [OpenFreeMap](https://openfreemap.org) stilom „positron”. Ne treba ključ ni nalog. Ako se mapa ne učita za 10 sekundi, prikazuje se spisak mesta.
 - **Fontovi**: Montserrat, Oswald i Marck Script, hostovani lokalno u `public/fonts` (ćirilica + latinica, bez zahteva ka Google-u)
 - **qrcode**: NBS IPS QR kod za donaciju pravi se u pregledaču za izabrani iznos
 
@@ -30,14 +31,12 @@ Dok fotografija ne postoji, kartica projekta prikazuje boju i broj, pa sajt radi
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Pun URL sajta (kanonski linkovi, sitemap, deljenje). Podrazumevano `https://lfkg.rs`. |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Kod za Google Search Console (meta oznaka). |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Ključ za Maps JavaScript API (mapa projekata na naslovnoj). U Google Cloud konzoli ograničiti ga na `lfkg.rs/*` i `*.vercel.app/*`. Bez ključa se umesto mape prikazuje spisak mesta. |
-| `NEXT_PUBLIC_GOOGLE_MAP_ID` | Map ID iz Google Cloud konzole (Map Management). Potreban za markere; bez njega se koristi Google-ov `DEMO_MAP_ID`, dovoljan za razvoj. |
 
 ## Stranice
 
 | Ruta | Sadržaj |
 | --- | --- |
-| `/` | Čist tok bez skrolovanja, sedam koraka (ceo korak je uvek na ekranu): početak sa spomenikom „Prekinuti let” → ti doniraš → udvostručeno → ideje na Google mapi → dosad (zrna po konkursima, 16. otvoreno) → tvoj red → kontakt. Kroz korake vodi diskretna linija tačaka na dnu, dugme u koraku, točkić, tastatura i prevlačenje prstom. Footer naslovne je poslednji korak; prijatelji fondacije su samo tamo i u footeru ostalih stranica. |
+| `/` | Čist tok bez skrolovanja, sedam koraka (ceo korak je uvek na ekranu): početak sa spomenikom „Prekinuti let” → ti doniraš → udvostručeno → ideje na mapi grada (OpenFreeMap) → dosad (zrna po konkursima, 16. otvoreno) → tvoj red → kontakt. Kroz korake vodi diskretna linija tačaka na dnu, dugme u koraku, točkić, tastatura i prevlačenje prstom. Footer naslovne je poslednji korak; prijatelji fondacije su samo tamo i u footeru ostalih stranica. |
 | `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
 | `/projekti/` | Zid polaroida sa svih 15 projekata, filter po konkursu |
 | `/projekti/[slug]/` | Priča o projektu (posebna stranica za svaki projekat, dobra za pretragu) |
@@ -75,7 +74,7 @@ src/
   2-pages/                    sastavljanje stranica
   3-widgets/donation          izbor iznosa + IPS QR kod (client)
   3-widgets/project-wall      zid polaroida sa filterom (client)
-  3-widgets/home-story        naslovna kao tok bez skrola: koraci, linija tačaka, Google mapa, kartica projekta (client)
+  3-widgets/home-story        naslovna kao tok bez skrola: koraci, linija tačaka, mapa (MapLibre + OpenFreeMap), kartica projekta (client)
   4-features/header, footer   footer: „Prijatelji fondacije“; „Made with ♥ by Jovan Samčović“ u posebnoj traci na samom dnu
   4-features/competition-note zakačena žuta cedulja sa odbrojavanjem
   4-features/project-card     polaroid
@@ -101,5 +100,4 @@ dokumenta), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json
 - [ ] **Prijatelji fondacije** (`src/5-entities/friend`): dopuniti, dodati linkove ili logotipe.
 - [ ] **Logo**: u `public/brand/` je PNG izrezan iz objave; zameniti originalnim SVG-om ako postoji.
 - [ ] **Koordinate projekata** (`position` u `src/5-entities/project/model/projects.ts`): za Šumarice i Bubanj su upisani orijentiri (spomen-park, jezero Bubanj), a mural je u centru grada. Zameniti tačnim adresama. Projekti bez mesta (ceo grad, Rudnik, Kancelarija za mlade) su ispod mape kao dugmići.
-- [ ] **Google mape**: napraviti ključ i Map ID, upisati ih u Vercel (Environment Variables) i ponovo objaviti.
 - [ ] **Info sesija 23. decembra**: kad se zna mesto i vreme, upisati ih u `messages/sr.json` (`Konkurs.info`).

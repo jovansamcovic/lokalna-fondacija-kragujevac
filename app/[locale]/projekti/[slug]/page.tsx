@@ -12,7 +12,6 @@ import { ORG, SITE_URL } from "@/src/6-shared/config";
 import { breadcrumbJsonLd, pageMetadata } from "@/src/6-shared/lib/seo";
 import { inScript } from "@/src/6-shared/lib/translit";
 import { ButtonLink } from "@/src/6-shared/ui/button";
-import { Pin } from "@/src/6-shared/ui/decor";
 import { JsonLd } from "@/src/6-shared/ui/json-ld";
 
 type PageProps = { params: Promise<{ locale: string; slug: string }> };
@@ -79,69 +78,74 @@ export default async function Page({ params }: PageProps) {
           ]),
         ]}
       />
-      <article className="mx-auto max-w-[1320px] px-5 pt-10 pb-24 sm:px-10">
-        <Link href="/projekti" className="font-semibold">
-          ← {t("back")}
-        </Link>
-        <div className="mt-10 grid grid-cols-1 items-start gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-          <figure className="relative m-0 -rotate-2 bg-white p-4 pb-16 shadow-[0_20px_34px_-20px_rgba(36,22,110,0.55)]">
-            <div className={`relative grid aspect-[4/3] place-items-center ${["bg-peri", "bg-orange", "bg-leaf", "bg-sun"][index % 4]}`}>
-              {photo ? (
-                <Image src={photo} alt={project.title} fill priority sizes="(min-width: 1024px) 560px, 92vw" className="object-cover" />
-              ) : (
-                <span className="cond text-[140px]" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              )}
+      <article className="ui-sec !pt-10">
+        <div className="ui-wrap">
+          <Link href="/projekti" className="text-[15px] font-bold no-underline hover:underline">
+            ← {t("back")}
+          </Link>
+          <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+            <div className="lg:sticky lg:top-24">
+              <div
+                className={`relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px] ${["bg-peri", "bg-orange", "bg-leaf", "bg-sun"][index % 4]}`}
+              >
+                {photo ? (
+                  <Image src={photo} alt={project.title} fill priority sizes="(min-width: 1024px) 540px, 92vw" className="object-cover" />
+                ) : (
+                  <span className="ui-num text-[clamp(96px,14vw,150px)]" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                )}
+              </div>
             </div>
-            <figcaption className="absolute bottom-4 left-6 font-hand text-[30px]">{project.title}</figcaption>
-          </figure>
 
-          <div>
-            <p className="cond m-0 text-[22px] tracking-[0.06em] text-peri-ink">
-              {common("competition", { number: project.competition })} · {String(index + 1).padStart(2, "0")}/{all.length}
-            </p>
-            <h1 className="mt-4 mb-6 font-alt text-[clamp(40px,5vw,72px)] leading-[1] font-extrabold tracking-[-0.02em]">
-              {project.title}
-            </h1>
-            <p className="m-0 text-[22px] leading-[1.45] font-semibold">{project.summary}</p>
+            <div>
+              <p className="ui-kicker">
+                {common("competition", { number: project.competition })} · {String(index + 1).padStart(2, "0")}/{all.length}
+              </p>
+              <h1 className="ui-h1">{project.title}</h1>
+              <p className="mt-6 mb-0 text-[clamp(19px,1.8vw,22px)] leading-[1.5] font-semibold">{project.summary}</p>
 
-            <div className="relative mt-10 rotate-1 border-[1.5px] border-indigo bg-sun px-7 pt-10 pb-7">
-              <Pin className="absolute -top-6 left-6 w-12" />
-              <dl className="m-0 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-[17px] font-semibold">
-                <dt className="tag bg-leaf">{t("team")}</dt>
-                <dd className="m-0 border-b-2 border-indigo py-1.5">{project.team}</dd>
-                <dt className="tag bg-peri">{t("place")}</dt>
-                <dd className="m-0 border-b-2 border-indigo py-1.5">{project.place}</dd>
-                <dt className="tag bg-orange">{t("area")}</dt>
-                <dd className="m-0 border-b-2 border-indigo py-1.5">{project.area}</dd>
-                <dt className="tag bg-cream">{t("when")}</dt>
-                <dd className="m-0 border-b-2 border-indigo py-1.5">{common("competition", { number: project.competition })}</dd>
+              <dl className="ui-card m-0 mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
+                {[
+                  { label: t("team"), value: project.team },
+                  { label: t("place"), value: project.place },
+                  { label: t("area"), value: project.area },
+                  { label: t("when"), value: common("competition", { number: project.competition }) },
+                ].map((row) => (
+                  <div key={row.label}>
+                    <dt className="ui-kicker !mb-1 !text-[13px]">{row.label}</dt>
+                    <dd className="m-0 text-[16px] leading-snug font-bold">{row.value}</dd>
+                  </div>
+                ))}
               </dl>
-            </div>
 
-            <div className="mt-10 flex max-w-[640px] flex-col gap-5 text-[18px] leading-[1.7]">
-              {project.body.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)} className="m-0">{paragraph}</p>
-              ))}
-              {project.link && (
-                <p className="m-0">
-                  <a href={project.link.href} target="_blank" rel="noopener" className="font-bold">
-                    {project.link.label} ↗
-                  </a>
-                </p>
-              )}
+              <div className="ui-text mt-10 max-w-[640px] text-indigo-700">
+                {project.body.map((paragraph) => (
+                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                ))}
+                {project.link && (
+                  <p>
+                    <a href={project.link.href} target="_blank" rel="noopener" className="font-bold text-indigo">
+                      {project.link.label} ↗
+                    </a>
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </article>
 
       {others.length > 0 && (
-        <section className="bg-fog">
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-10">
-            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-              <h2 className="cond m-0 text-[clamp(48px,6vw,88px)] text-peri-ink">{t("other")}</h2>
-              <ButtonLink href="/konkurs" variant="orange">{t("nextCta")} →</ButtonLink>
+        <section className="ui-sec ui-fog">
+          <div className="ui-wrap">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="ui-h2">{t("other")}</h2>
+              <ButtonLink href="/konkurs" variant="outline">
+                {t("nextCta")} →
+              </ButtonLink>
             </div>
-            <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
               {others.map((other) => {
                 const otherIndex = all.findIndex((item) => item.slug === other.slug);
                 return (

@@ -6,14 +6,14 @@ const VARIANTS = {
   dark: "bg-indigo text-cream hover:bg-indigo-700",
   sun: "bg-sun text-indigo hover:bg-[#f0c443]",
   orange: "bg-orange text-indigo hover:bg-[#e68848]",
-  outline: "border-2 border-indigo text-indigo hover:bg-indigo hover:text-cream",
+  outline: "text-indigo shadow-[inset_0_0_0_1.5px_var(--color-indigo)] hover:bg-indigo hover:text-cream",
 } as const;
 
 type Variant = keyof typeof VARIANTS;
 
 export const buttonClass = (variant: Variant = "dark", extra = "") =>
   [
-    "inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full px-7 text-[17px] font-bold no-underline transition-colors",
+    "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-extrabold no-underline transition-[background-color,color,transform] hover:-translate-y-0.5",
     VARIANTS[variant],
     extra,
   ].join(" ");

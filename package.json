@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-maplibre-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "assets": "node scripts/fetch-assets.mjs"
   },
   "dependencies": {
-    "@vis.gl/react-google-maps": "^1.10.2",
+    "maplibre-gl": "6.21.0",
     "next": "^16.2.4",
     "next-intl": "^4.11.0",
     "qrcode": "^1.5.4",
