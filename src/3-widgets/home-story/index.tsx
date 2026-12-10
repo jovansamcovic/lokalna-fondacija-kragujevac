@@ -13,6 +13,7 @@ import { Dock } from "./ui/dock";
 import { Monument } from "./ui/monument";
 import { ProjectSheet } from "./ui/project-sheet";
 import { ProjectsMap } from "./ui/projects-map";
+import { SolidarityCircle } from "./ui/solidarity-circle";
 
 export type { StoryFriend, StoryProject, StoryRound } from "./model/types";
 
@@ -20,7 +21,6 @@ type Props = {
   projects: StoryProject[];
   friends: StoryFriend[];
   rounds: StoryRound[];
-  fundRsd: number;
   minRsd: number;
   maxRsd: number;
   deadline: string;
@@ -52,7 +52,7 @@ function useCountUp(to: number, run: boolean, from = 0, ms = 1400) {
 }
 
 /** Početna kao priča: šest segmenata preko celog ekrana, kroz koje se lista jedan po jedan. */
-export function HomeStory({ projects, friends, rounds, fundRsd, minRsd, maxRsd, deadline, deadlineLabel, note }: Props) {
+export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline, deadlineLabel, note }: Props) {
   const t = useTranslations("Story");
   const home = useTranslations("Home");
   const common = useTranslations("Common");
@@ -69,9 +69,7 @@ export function HomeStory({ projects, friends, rounds, fundRsd, minRsd, maxRsd, 
   const coins = amount / 500;
   const doubled = useCountUp(amount * 2, active === 2, amount);
   const ideas = useCountUp(projects.length, active === 4);
-  const fund = useCountUp(fundRsd, active === 4);
   const wide = projects.filter((p) => !p.position);
-  const totalIdeas = rounds.reduce((sum, r) => sum + (r.supported ?? 0), 0);
 
   return (
     <div ref={root} className="story">
@@ -201,42 +199,63 @@ export function HomeStory({ projects, friends, rounds, fundRsd, minRsd, maxRsd, 
         </div>
       </section>
 
-      {/* 5 · DOSAD: dva zatvorena kruga, treći otvoren */}
+      {/* 5 · DOSAD: krug solidarnosti – dva zatvorena luka, treći otvoren */}
       <section data-seg className="story-seg" aria-labelledby="prica-krugovi">
-        <div className="story-inner lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="story-inner lg:grid-cols-2">
+          <SolidarityCircle projects={projects} rounds={rounds} count={ideas} onSelect={setSelected} />
           <div className="st-reveal">
             <p className="st-kicker">{t("rounds.kicker")}</p>
             <h2 id="prica-krugovi" className="st-h2">
               {t("rounds.titleA")} <span className="text-peri-ink">{t("rounds.titleB")}</span>
             </h2>
-            <dl className="m-0 mt-[3svh] grid grid-cols-3 gap-2.5 sm:gap-4">
-              <Stat value={fmt.format(ideas)} label={t("rounds.projects")} color="bg-orange" />
-              <Stat value={fmt.format(fund)} label={t("rounds.fund")} color="bg-sun" />
-              <Stat value="×2" label={t("rounds.double")} color="bg-peri" />
-            </dl>
+            <ol className="st-tl">
+              {rounds.map((round, i) => (
+                <li key={round.number}>
+                  <span
+                    className={round.open ? "st-tl-mk st-tl-open" : "st-tl-mk"}
+                    style={round.open ? undefined : { background: ROUND_COLORS[i % ROUND_COLORS.length] }}
+                    aria-hidden="true"
+                  >
+                    {!round.open && (
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M3 8.5l3.2 3.2L13 4.8" />
+                      </svg>
+                    )}
+                  </span>
+                  <div>
+                    <p className="st-tl-head">
+                      <b>{common("competition", { number: round.number })}</b>
+                      <span className={round.open ? "st-tl-chip st-tl-live" : "st-tl-chip"}>
+                        {round.open ? t("rounds.open") : round.season}
+                      </span>
+                    </p>
+                    {round.open ? (
+                      <>
+                        <p className="st-tl-sub">
+                          {t("rounds.deadline", { date: deadlineLabel })} · <DaysLeft deadline={deadline} />
+                        </p>
+                        <Link href="/konkurs" className={buttonClass("orange", "st-btn st-optional mt-2")}>
+                          {t("rounds.apply", { next: projects.length + 1 })} →
+                        </Link>
+                      </>
+                    ) : (
+                      <p className="st-tl-sub">
+                        {t.rich("rounds.row", {
+                          count: round.supported ?? 0,
+                          amount: fmt.format(round.totalRsd ?? 0),
+                          b: (chunks) => <strong>{chunks}</strong>,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="st-x2-note st-optional">
+              <span aria-hidden="true">×2</span>
+              <p>{t("rounds.double")}</p>
+            </div>
           </div>
-          <ol className="m-0 grid list-none grid-cols-3 gap-[clamp(8px,2vw,28px)] p-0 lg:order-first">
-            {rounds.map((round, i) => (
-              <li key={round.number} className="flex flex-col items-center text-center">
-                <Ring round={round} index={i} label={common("competition", { number: round.number })} />
-                <p className="m-0 mt-2 text-[clamp(13px,1.8svh,16px)] leading-tight font-bold">
-                  {common("competition", { number: round.number })}
-                </p>
-                <p className="m-0 mt-0.5 text-[clamp(12px,1.6svh,14px)] leading-tight font-semibold text-indigo-700">
-                  {round.open ? (
-                    <>
-                      {t("rounds.open")} · <DaysLeft deadline={deadline} />
-                    </>
-                  ) : (
-                    <>
-                      {t("rounds.closed")} · {t("rounds.ideas", { count: round.supported ?? 0 })}
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <p className="sr-only">{t("rounds.ideas", { count: totalIdeas })}</p>
         </div>
       </section>
 
@@ -285,56 +304,8 @@ export function HomeStory({ projects, friends, rounds, fundRsd, minRsd, maxRsd, 
   );
 }
 
-function Stat({ value, label, color }: { value: string; label: string; color: string }) {
-  return (
-    <div className={`${color} flex flex-col-reverse justify-end rounded-[18px] p-3 sm:rounded-[22px] sm:p-5`}>
-      <dt className="mt-1.5 text-[clamp(11px,1.6svh,15px)] leading-tight font-semibold">{label}</dt>
-      <dd className="cond m-0 text-[clamp(22px,min(5.6vw,4.6svh),52px)] whitespace-nowrap">{value}</dd>
-    </div>
-  );
-}
-
-const RING_COLORS = ["var(--color-orange)", "var(--color-leaf)", "var(--color-peri-ink)"];
-
-/** Krug konkursa: završeni se zatvore, tekući ostaje otvoren i pulsira. */
-function Ring({ round, index, label }: { round: StoryRound; index: number; label: string }) {
-  return (
-    <svg viewBox="0 0 120 120" className="st-ring h-auto w-full max-w-[min(30vw,24svh,190px)]" role="img" aria-label={label}>
-      <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" strokeOpacity=".1" strokeWidth="12" />
-      <circle
-        cx="60"
-        cy="60"
-        r="48"
-        fill="none"
-        stroke={RING_COLORS[index % RING_COLORS.length]}
-        strokeWidth="12"
-        strokeLinecap="round"
-        pathLength={1}
-        transform="rotate(-90 60 60)"
-        className={round.open ? "st-arc st-arc-open" : "st-arc"}
-        style={delay(0.3 + index * 0.5)}
-      />
-      <text x="60" y="58" textAnchor="middle" className="cond" fontSize="40" fill="currentColor">
-        {String(round.number).padStart(2, "0")}
-      </text>
-      {round.open ? (
-        <circle className="st-live" cx="60" cy="82" r="5" fill="#4f9a5a" />
-      ) : (
-        <path
-          className="st-draw"
-          style={delay(1 + index * 0.5)}
-          pathLength={1}
-          d="M50 80 l7 7 l14 -14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
-    </svg>
-  );
-}
+/** Iste boje kao lukovi na krugu solidarnosti. */
+const ROUND_COLORS = ["var(--color-orange)", "var(--color-leaf)", "var(--color-sun)", "var(--color-peri)"];
 
 type JarProps = { label: string; count: number; runKey: number; small?: boolean; partner?: boolean; wait?: number };
 

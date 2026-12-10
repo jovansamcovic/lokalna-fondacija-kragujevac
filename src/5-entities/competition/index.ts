@@ -31,12 +31,14 @@ export const ARCHIVE = [
   {
     number: 2,
     period: "11. јануар – 11. фебруар 2026.",
+    season: "зима 2026.",
     totalRsd: 650_000,
     supported: 8,
   },
   {
     number: 1,
     period: "25. март – 4. мај 2025.",
+    season: "пролеће 2025.",
     totalRsd: 650_000,
     supported: 7,
   },

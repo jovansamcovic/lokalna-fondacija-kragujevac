@@ -20,5 +20,8 @@ export type StoryRound = {
   number: number;
   /** Broj podržanih projekata (za završene konkurse). */
   supported?: number;
+  /** Kad je konkurs bio („пролеће 2025.“). */
+  season?: string;
+  totalRsd?: number;
   open?: boolean;
 };

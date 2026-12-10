@@ -100,14 +100,14 @@ details[open] .faq-sign {
 }
 
 html.story-snap {
-  scroll-padding-top: var(--story-hdr);
-  /* Rezerva za traku za skrol i promenu veličine prozora. */
-  scroll-snap-type: y proximity;
+  /* Listanje radi use-segment-pager.ts sopstvenom animacijom. CSS scroll-snap i
+     scroll-behavior: smooth se ovde namerno ne koriste: Safari tada programski
+     skrol vraća na prethodnu tačku (stranica „skoči“ nazad na početak). */
+  scroll-behavior: auto;
   overscroll-behavior-y: none;
 }
 
 html.story-snap footer {
-  scroll-snap-align: end;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -121,8 +121,6 @@ html.story-lock {
   align-items: center;
   min-height: calc(100svh - var(--story-hdr));
   padding: clamp(12px, 3svh, 40px) 0 calc(var(--story-dock) + env(safe-area-inset-bottom) + clamp(12px, 2.5svh, 32px));
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .story-seg:nth-child(even) {
@@ -284,6 +282,9 @@ html.story-lock {
   .st-map-box {
     height: 43svh;
   }
+  .story-inner .st-circle {
+    max-width: 66svh;
+  }
 }
 
 /* Klizač za iznos */
@@ -390,8 +391,7 @@ html.story-lock {
 }
 
 /* Crtež: obrisi se iscrtavaju, boje se pojave posle */
-.st-art .st-draw,
-.st-ring .st-draw {
+.st-art .st-draw {
   fill: none;
   stroke: var(--color-indigo);
   stroke-width: 3;
@@ -432,33 +432,316 @@ html.story-lock {
   }
 }
 
-/* Krugovi konkursa */
-.st-arc {
+/* Krug solidarnosti: ogrlica projekata */
+.st-circle {
+  width: 100%;
+  max-width: min(560px, 66svh);
+  margin: 0 auto;
+}
+
+.st-circle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+@media (max-width: 1023px) {
+  .st-circle {
+    max-width: min(380px, 35svh);
+  }
+}
+
+.st-c-arc {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
 
-[data-on] .st-arc {
-  animation: st-draw 1.2s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards;
+[data-on] .st-c-arc {
+  animation: st-draw 1s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards;
 }
 
-[data-on] .st-arc-open {
-  animation: st-open 1.2s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards, st-breathe 2.4s ease-in-out calc(var(--d, 0s) + 1.2s) infinite;
+.st-c-open {
+  fill: none;
+  stroke: var(--color-peri-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  opacity: 0;
 }
 
-@keyframes st-open {
+[data-on] .st-c-open,
+[data-on] .st-c-next,
+[data-on] .st-c-mid {
+  animation: st-fade 0.7s ease var(--d, 0.5s) forwards;
+}
+
+.st-c-bead {
+  cursor: pointer;
+  outline: none;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-on] .st-c-bead {
+  animation: st-pop 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) var(--d, 0s) forwards;
+}
+
+.st-c-bead circle {
+  stroke: var(--color-cream);
+  stroke-width: 3.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+
+.st-c-bead:hover circle,
+.st-c-bead:focus-visible circle {
+  transform: scale(1.22);
+}
+
+.st-c-bead:focus-visible circle {
+  stroke: var(--color-indigo);
+}
+
+.st-c-bead text,
+.st-c-next text {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--color-indigo);
+  pointer-events: none;
+}
+
+.st-c-next {
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+}
+
+.st-c-next text {
+  font-size: 22px;
+}
+
+.st-c-dot {
+  fill: var(--color-cream);
+  stroke: var(--color-indigo);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 4;
+  transition: fill 0.2s;
+}
+
+.st-c-next:hover .st-c-dot,
+.st-c-next:focus-visible .st-c-dot {
+  fill: var(--color-sun);
+}
+
+.st-c-halo {
+  fill: none;
+  stroke: var(--color-peri-ink);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: st-halo 2.2s ease-out infinite;
+}
+
+@keyframes st-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
   to {
-    stroke-dashoffset: 0.38;
+    transform: scale(1.9);
+    opacity: 0;
   }
 }
 
-@keyframes st-breathe {
-  0%, 100% {
-    stroke-dashoffset: 0.38;
+.st-c-mid {
+  opacity: 0;
+}
+
+.st-c-num {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 118px;
+  fill: var(--color-indigo);
+}
+
+.st-c-lbl {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  fill: var(--color-indigo);
+}
+
+.st-c-hand {
+  font-family: var(--font-hand);
+  font-size: 26px;
+  fill: var(--color-peri-ink);
+}
+
+.st-c-pick {
+  min-height: 48px;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-indigo-700);
+}
+
+.st-c-pick b {
+  display: block;
+  font-family: var(--font-hand);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--color-indigo);
+}
+
+/* Na dodir zrno odmah otvara karticu projekta, pa natpis ispod kruga nije potreban. */
+@media (hover: none), (max-width: 1023px) {
+  .st-c-pick {
+    display: none;
   }
-  50% {
-    stroke-dashoffset: 0.3;
-  }
+}
+
+/* Vremenska linija konkursa */
+.st-tl {
+  position: relative;
+  margin: clamp(14px, 3svh, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-tl::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 18px;
+  bottom: 30px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--color-orange), var(--color-leaf) 55%, var(--color-peri-ink));
+}
+
+.st-tl li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: clamp(8px, 2svh, 22px);
+}
+
+.st-tl li:last-child {
+  padding-bottom: 0;
+}
+
+.st-tl-mk {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--color-cream);
+  color: var(--color-indigo);
+}
+
+.st-tl-mk svg {
+  width: 16px;
+  height: 16px;
+}
+
+.st-tl-open {
+  background: var(--color-cream);
+  border: 3px dashed var(--color-peri-ink);
+}
+
+.st-tl-open::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--color-peri-ink);
+  animation: st-halo 2.2s ease-out infinite;
+}
+
+.st-tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  padding-top: 3px;
+}
+
+.st-tl-head b {
+  font-size: clamp(17px, 2.4svh, 21px);
+  font-weight: 800;
+}
+
+.st-tl-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(36, 22, 110, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.st-tl-live {
+  background: var(--color-indigo);
+  color: var(--color-cream);
+  box-shadow: none;
+}
+
+.st-tl-sub {
+  margin: 0;
+  font-size: clamp(14px, 1.9svh, 16px);
+  font-weight: 600;
+  color: var(--color-indigo-700);
+}
+
+.st-tl-sub strong {
+  font-family: var(--font-cond);
+  font-size: clamp(18px, 2.6svh, 22px);
+  font-weight: 700;
+  color: var(--color-indigo);
+}
+
+.st-x2-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(10px, 2.4svh, 28px);
+}
+
+.st-x2-note span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 7svh, 64px);
+  height: clamp(48px, 7svh, 64px);
+  border-radius: 50%;
+  background: var(--color-sun);
+  font-family: var(--font-cond);
+  font-size: clamp(22px, 3.4svh, 30px);
+  transform: rotate(-8deg);
+  box-shadow: 0 8px 16px -10px rgba(36, 22, 110, 0.5);
+}
+
+.st-x2-note p {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 2.8svh, 27px);
+  line-height: 1.15;
+  transform: rotate(-1.5deg);
 }
 
 .st-live {
@@ -532,12 +815,21 @@ html.story-lock {
     animation: none !important;
   }
   .st-draw,
-  .st-arc {
+  .st-c-arc {
     stroke-dashoffset: 0;
     animation: none !important;
   }
-  .st-arc-open {
-    stroke-dashoffset: 0.38;
+  .st-c-bead,
+  .st-c-next,
+  .st-c-open,
+  .st-c-mid {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+  .st-c-halo,
+  .st-tl-open::after {
+    animation: none !important;
   }
   .st-coin,
   .st-live,

@@ -52,6 +52,7 @@ export function useSegmentPager(root: RefObject<HTMLElement | null>) {
     let locked = false;
     let lastWheel = 0;
     let unlockTimer = 0;
+    let anim = 0;
 
     const unlock = () => {
       window.clearTimeout(unlockTimer);
@@ -66,6 +67,34 @@ export function useSegmentPager(root: RefObject<HTMLElement | null>) {
       wait();
     };
 
+    /**
+     * Sopstvena animacija skrola (requestAnimationFrame + trenutni scrollTo), umesto
+     * behavior: "smooth": isto se ponaša u Safariju, Chrome-u i Firefoxu, i zna se tačno kad je gotova.
+     */
+    const animateTo = (top: number) => {
+      cancelAnimationFrame(anim);
+      const from = window.scrollY;
+      const distance = top - from;
+      if (reduce.matches || Math.abs(distance) < 2) {
+        window.scrollTo(0, top);
+        unlock();
+        return;
+      }
+      const duration = Math.min(850, Math.max(480, Math.abs(distance) * 0.55));
+      const start = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - start) / duration);
+        const eased = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        window.scrollTo(0, Math.round(from + distance * eased));
+        if (k < 1) {
+          anim = requestAnimationFrame(step);
+        } else {
+          unlock();
+        }
+      };
+      anim = requestAnimationFrame(step);
+    };
+
     /** Skroluj na stranu: poravnaj vrh ispod zaglavlja, ili dno strane ako je viša od ekrana i idemo nagore. */
     const go = (index: number, alignEnd = false) => {
       const list = pages();
@@ -76,14 +105,12 @@ export function useSegmentPager(root: RefObject<HTMLElement | null>) {
       let top = rect.top + window.scrollY - hdr;
       if (alignEnd && !fits(target)) top = rect.bottom + window.scrollY - window.innerHeight;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      top = Math.max(0, Math.min(top, max));
+      top = Math.max(0, Math.min(Math.round(top), max));
       if (Math.abs(top - window.scrollY) < 2) return;
 
       locked = true;
       window.clearTimeout(unlockTimer);
-      window.scrollTo({ top, behavior: reduce.matches ? "auto" : "smooth" });
-      // Rezerva za pregledače bez „scrollend“.
-      unlockTimer = window.setTimeout(unlock, 950);
+      animateTo(top);
     };
     goRef.current = (index: number) => go(index);
 
@@ -202,12 +229,8 @@ export function useSegmentPager(root: RefObject<HTMLElement | null>) {
 
     // ——— Kad skrol stane van naše kontrole (traka za skrol, promena veličine), poravnaj ———
     const settle = () => {
-      if (paused()) return;
-      if (locked) {
-        unlock();
-        return;
-      }
-      if (mode !== "idle") return;
+      // Naša animacija sama otključava kad završi; ovde se poravnava samo skrol koji nije naš.
+      if (paused() || locked || mode !== "idle") return;
       const list = pages();
       const i = current();
       const page = list[i];
@@ -255,6 +278,7 @@ export function useSegmentPager(root: RefObject<HTMLElement | null>) {
 
     return () => {
       html.classList.remove("story-snap");
+      cancelAnimationFrame(anim);
       window.clearTimeout(unlockTimer);
       window.clearTimeout(settleTimer);
       window.removeEventListener("wheel", onWheel);

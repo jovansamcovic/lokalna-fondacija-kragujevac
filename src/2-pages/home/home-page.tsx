@@ -13,7 +13,7 @@ const COLORS = ["bg-peri", "bg-orange", "bg-leaf", "bg-sun"];
 
 /**
  * Naslovna kao priča u šest segmenata: ideja → ti doniraš → ×2 → projekti na mapi
- * → krugovi konkursa → tvoj red. Kroz segmente se lista jedan po jedan.
+ * → krug solidarnosti (ogrlica projekata po konkursima) → tvoj red. Kroz segmente se lista jedan po jedan.
  */
 export async function HomePage() {
   const t = await getTranslations("Home");
@@ -34,7 +34,14 @@ export async function HomePage() {
 
   // Završeni konkursi (od najstarijeg) i tekući, otvoren.
   const rounds: StoryRound[] = [
-    ...[...ARCHIVE].sort((a, b) => a.number - b.number).map((round) => ({ number: round.number, supported: round.supported })),
+    ...[...ARCHIVE]
+      .sort((a, b) => a.number - b.number)
+      .map((round) => ({
+        number: round.number,
+        supported: round.supported,
+        season: inScript(locale, round.season),
+        totalRsd: round.totalRsd,
+      })),
     { number: CURRENT_COMPETITION.number, open: true },
   ];
 
@@ -45,7 +52,6 @@ export async function HomePage() {
       projects={projects}
       friends={inScript(locale, FRIENDS)}
       rounds={rounds}
-      fundRsd={CURRENT_COMPETITION.totalRsd}
       minRsd={CURRENT_COMPETITION.minRsd}
       maxRsd={CURRENT_COMPETITION.maxRsd}
       deadline={CURRENT_COMPETITION.deadline}
