@@ -87,17 +87,17 @@ src/
   6-shared/ui/decor           mrlja, cvetić, zvezdica, strelice, čioda
 ```
 
-## Novi konkurs
+<!-- ## Novi konkurs
 
 U `src/5-entities/competition/index.ts` promeniti `CURRENT_COMPETITION` (broj, rok, iznose,
-dokumenta), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json` (`Konkurs`, `Home`).
+dokumenta), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json` (`Konkurs`, `Home`). -->
 
-## Pre objavljivanja: šta treba proveriti
+<!-- ## Pre objavljivanja: šta treba proveriti
 
 - [ ] **Sedmi projekat prvog konkursa**: na starom sajtu nema spiska, pa je mural u Zorana Đinđića 6 stavljen u 1. konkurs. Proveriti.
 - [ ] **Druga dva projekta drugog konkursa** („Društvene igre za mlade“ i „Dan udomljavanja“) nemaju vest ni fotografiju.
 - [ ] **Podaci za uplatu**: preuzeti iz IPS QR koda sa lfkg.rs/donors (račun 340-0000100036683-70, primalac „Lokalna fondacija KG“, šifra 287). Skenirati novi QR jednom bankarskom aplikacijom pre objave.
 - [ ] **Prijatelji fondacije** (`src/5-entities/friend`): dopuniti, dodati linkove ili logotipe.
 - [ ] **Logo**: u `public/brand/` je PNG izrezan iz objave; zameniti originalnim SVG-om ako postoji.
-- [ ] **Koordinate projekata** (`position` u `src/5-entities/project/model/projects.ts`): za Šumarice i Bubanj su upisani orijentiri (spomen-park, jezero Bubanj), a mural je u centru grada. Zameniti tačnim adresama. Projekti bez mesta (ceo grad, Rudnik, Kancelarija za mlade) su ispod mape kao dugmići.
-- [ ] **Info sesija 23. decembra**: kad se zna mesto i vreme, upisati ih u `messages/sr.json` (`Konkurs.info`).
+- [ ] **Koordinate projekata** (`position` u `src/5-entities/project/model/projects.ts`): Bubanjska česma i „Objektivno” su na obali jezera Bubanj, mural kod Zorana Đinđića 6, školsko dvorište kod OŠ „Jovan Popović” (Kralja Milana IV 14), a Šljivovac i Drača u centru sela. Česmu i mural proveriti na licu mesta i po potrebi pomeriti za nekoliko desetina metara. Projekti bez mesta (ceo grad, Rudnik, Kancelarija za mlade) nemaju pin.
+- [ ] **Info sesija 23. decembra**: kad se zna mesto i vreme, upisati ih u `messages/sr.json` (`Konkurs.info`). -->
