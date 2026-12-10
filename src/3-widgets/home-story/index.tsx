@@ -80,16 +80,6 @@ function Step({
   );
 }
 
-/** Tiho dugme „sledeći korak“ na dnu koraka. */
-function NextLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="fl-next">
-      <span aria-hidden="true">↓</span>
-      {children}
-    </button>
-  );
-}
-
 /**
  * Naslovna kao čist tok bez skrolovanja: sedam koraka, svaki ceo na ekranu, sa jednom mišlju.
  * Kroz korake vodi diskretna linija tačaka na dnu. Poslednji korak je kontakt (footer).
@@ -174,7 +164,6 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 </button>
               ))}
             </div>
-            <NextLink onClick={next}>{t("give.next")}</NextLink>
           </div>
         </Step>
 
@@ -198,7 +187,6 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 <small> {common("rsd")}</small>
               </span>
             </div>
-            <NextLink onClick={next}>{t("double.next")}</NextLink>
           </div>
         </Step>
 
@@ -211,7 +199,6 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 {t("map.titleA")} <em>{t("map.titleB")}</em>
               </h2>
               <p className="fl-lead">{t("map.text")}</p>
-              <NextLink onClick={next}>{t("map.next")}</NextLink>
             </div>
             <div className="fl-art">
               <ProjectsMap projects={projects} onSelect={setSelected} className="fl-map" />
@@ -277,7 +264,6 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 </div>
               )}
             </div>
-            <NextLink onClick={next}>{t("rounds.next")}</NextLink>
           </div>
         </Step>
 
