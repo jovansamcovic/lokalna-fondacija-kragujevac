@@ -320,7 +320,7 @@ html.story-lock {
 /* 1 · Spomenik */
 .fl-monument {
   width: 100%;
-  max-width: 480px;
+  max-width: 540px;
   max-height: min(54svh, 480px);
 }
 
