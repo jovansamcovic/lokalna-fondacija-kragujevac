@@ -129,7 +129,7 @@ html.story-lock {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: clamp(10px, 3svh, 40px) max(6vw, 22px);
   visibility: hidden;
   opacity: 0;
@@ -350,7 +350,7 @@ html.story-lock {
 
 @media (max-width: 820px) {
   .fl-monument {
-    max-height: 28svh;
+    max-height: 24svh;
   }
 }
 
@@ -499,18 +499,75 @@ html.story-lock {
 /* 4 · Mapa */
 .fl-map {
   width: 100%;
-  height: min(58svh, 520px);
+  height: min(66svh, 640px);
 }
 
 @media (max-width: 820px) {
   .fl-map {
-    height: 34svh;
+    height: 50svh;
   }
 }
 
 @media (max-width: 820px) and (orientation: landscape) {
   .fl-map {
-    height: 60svh;
+    height: 64svh;
+  }
+}
+
+/* Na koraku sa mapom mapa je glavna, tekst je manji. */
+.fl-step-map .fl-two {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(20px, 4vw, 56px);
+}
+
+.fl-step-map .fl-h2 {
+  font-size: clamp(24px, min(3.2vw, 4.6svh), 44px);
+}
+
+.fl-step-map .fl-lead {
+  font-size: clamp(14px, 1.9svh, 16px);
+}
+
+@media (max-width: 820px) and (orientation: portrait) {
+  .fl-step-map .fl-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 2.4svh, 20px);
+  }
+  .fl-step-map .fl-kicker {
+    margin-bottom: 6px;
+  }
+  .fl-step-map .fl-h2 {
+    font-size: clamp(22px, 3.6svh, 30px);
+  }
+  .fl-step-map .fl-lead {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .fl-step-map .fl-next {
+    margin-top: 12px;
+  }
+}
+
+/* Telefoni: manji naslovi i dugmad, da korak uvek stane iznad linije tačaka. */
+@media (max-width: 820px) and (orientation: portrait) {
+  .fl-h1 {
+    font-size: clamp(28px, min(8.4vw, 5.2svh), 44px);
+  }
+  .fl-h2 {
+    font-size: clamp(26px, min(7.6vw, 4.8svh), 40px);
+  }
+  .fl-lead {
+    font-size: clamp(15px, 2svh, 17px);
+    line-height: 1.5;
+  }
+  .fl-btn {
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+  .fl-row {
+    margin-top: clamp(14px, 2.4svh, 24px);
   }
 }
 

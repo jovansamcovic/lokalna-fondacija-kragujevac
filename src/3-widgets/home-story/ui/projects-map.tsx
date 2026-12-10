@@ -75,6 +75,9 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
 
       map.on("load", () => {
         window.clearTimeout(timeout);
+        // Atribucija ostaje kao mala „i” ikonica i ne prekriva mapu na telefonu.
+        container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+        container.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
         // Nazivi ulica i mesta na pismu stranice (ćirilica / latinica), gde postoje u OSM podacima.
         const field: ExpressionSpecification =
           locale === "sr-Latn"

@@ -2,12 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { ipsPayload, PAYMENT } from "@/src/6-shared/config";
 
 const AMOUNTS = [500, 1000, 2000, 5000, 10000];
 const fmt = new Intl.NumberFormat("sr-RS");
+const noop = () => () => {};
 
 /** Izbor iznosa + NBS IPS QR kod koji se pravi za tačno taj iznos. */
 export function DonationWidget() {
@@ -18,6 +19,13 @@ export function DonationWidget() {
   const [monthly, setMonthly] = useState(false);
   const [qr, setQr] = useState<{ svg: string; png: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const canShare = useSyncExternalStore(
+    noop,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
+  const qrFile = useRef<File | null>(null);
 
   const finalAmount = custom ? Math.max(0, Number(custom.replace(/\D/g, ""))) : amount;
   const valid = finalAmount >= 1;
@@ -28,7 +36,12 @@ export function DonationWidget() {
     const payload = ipsPayload(finalAmount);
     const options = { errorCorrectionLevel: "M" as const, margin: 1, color: { dark: "#000000", light: "#ffffff" } };
     Promise.all([QRCode.toString(payload, { ...options, type: "svg" }), QRCode.toDataURL(payload, { ...options, width: 720 })]).then(
-      ([svg, png]) => alive && setQr({ svg, png }),
+      ([svg, png]) => {
+        if (!alive) return;
+        setQr({ svg, png });
+        // Fajl se pravi unapred: Safari dozvoljava deljenje samo odmah posle dodira, bez čekanja.
+        qrFile.current = dataUrlToFile(png, `lfkg-donacija-${finalAmount}.png`);
+      },
     );
     return () => {
       alive = false;
@@ -42,6 +55,32 @@ export function DonationWidget() {
       window.setTimeout(() => setCopied(null), 1800);
     } catch {
       setCopied(null);
+    }
+  };
+
+  const share = async () => {
+    const url = window.location.href.split("#")[0];
+    const title = t("shareTitle");
+    const text = t("shareText", { amount: fmt.format(finalAmount), account: PAYMENT.accountDisplay });
+    const file = qrFile.current;
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title, text: `${text}\n${url}` });
+        return;
+      }
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title, text, url });
+        return;
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 2600);
+    } catch {
+      setShareCopied(false);
     }
   };
 
@@ -154,11 +193,34 @@ export function DonationWidget() {
         </p>
         <p className="mt-3 mb-0 max-w-[320px] text-[15px] font-semibold">{t("qrHint")}</p>
         {qr && valid && (
-          <a href={qr.png} download={`lfkg-donacija-${finalAmount}.png`} className="mt-4 text-[15px] font-bold">
-            {t("qrDownload")} ↓
-          </a>
+          <div className="mt-5 flex flex-col items-center gap-3">
+            <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-indigo px-6 text-[15px] font-extrabold text-cream transition-transform hover:-translate-y-0.5">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {canShare ? (
+                  <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                ) : (
+                  <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+                )}
+              </svg>
+              {t("share")}
+            </button>
+            <p role="status" className="m-0 min-h-[1.2em] max-w-[300px] text-[13px] font-semibold">
+              {shareCopied ? t("shareCopied") : ""}
+            </p>
+            <a href={qr.png} download={`lfkg-donacija-${finalAmount}.png`} className="text-[14px] font-bold">
+              {t("qrDownload")} ↓
+            </a>
+          </div>
         )}
       </div>
     </div>
   );
+}
+
+/** data:image/png;base64,… → File, bez mrežnog zahteva. */
+function dataUrlToFile(dataUrl: string, name: string) {
+  const [head, body] = dataUrl.split(",");
+  const type = /data:([^;]+)/.exec(head)?.[1] ?? "image/png";
+  const bytes = Uint8Array.from(atob(body), (char) => char.charCodeAt(0));
+  return new File([bytes], name, { type });
 }

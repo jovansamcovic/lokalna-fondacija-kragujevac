@@ -203,7 +203,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
         </Step>
 
         {/* 4 · IDEJE U GRADU */}
-        <Step index={3} current={current} labelledBy="fl-mapa">
+        <Step index={3} current={current} labelledBy="fl-mapa" className="fl-step-map">
           <div className="fl-inner fl-two">
             <div className="fl-txt">
               <p className="fl-kicker">{t("map.kicker")}</p>

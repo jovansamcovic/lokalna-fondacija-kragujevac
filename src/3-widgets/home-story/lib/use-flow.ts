@@ -108,16 +108,18 @@ export function useFitSteps(stage: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const box = stage.current;
     if (!box) return;
+    const inners = Array.from(box.querySelectorAll<HTMLElement>("[data-step] .fl-inner"));
     const fit = () => {
-      box.querySelectorAll<HTMLElement>("[data-step]").forEach((step) => {
-        const inner = step.querySelector<HTMLElement>(".fl-inner");
-        if (!inner) return;
+      inners.forEach((inner) => {
+        const step = inner.closest<HTMLElement>("[data-step]");
+        if (!step) return;
         inner.style.zoom = "";
         const style = getComputedStyle(step);
         const available = step.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-        const needed = inner.offsetHeight;
-        if (needed > available + 1) {
-          inner.style.zoom = String(Math.max(0.6, Math.floor((available / needed) * 1000) / 1000));
+        // Pun sadržaj (scrollHeight hvata i ono što viri iz kutije), uz 4px rezerve za zaokruživanje u Safariju.
+        const needed = Math.max(inner.offsetHeight, inner.scrollHeight) + 4;
+        if (needed > available) {
+          inner.style.zoom = String(Math.max(0.5, Math.floor((available / needed) * 1000) / 1000));
         }
       });
     };
@@ -127,11 +129,24 @@ export function useFitSteps(stage: RefObject<HTMLElement | null>) {
       raf = requestAnimationFrame(fit);
     };
     fit();
+    // Fontovi se u Safariju često učitaju tek posle prvog merenja, pa se meri ponovo
+    // kad god se promeni veličina pozornice, nekog koraka, prozora ili vidljivog dela ekrana.
     document.fonts?.ready.then(schedule);
+    document.fonts?.addEventListener?.("loadingdone", schedule);
+    window.addEventListener("load", schedule);
+    window.addEventListener("resize", schedule);
+    window.visualViewport?.addEventListener("resize", schedule);
+    const timers = [300, 1000, 2500].map((ms) => window.setTimeout(schedule, ms));
     const observer = new ResizeObserver(schedule);
     observer.observe(box);
+    inners.forEach((inner) => observer.observe(inner));
     return () => {
       cancelAnimationFrame(raf);
+      timers.forEach((id) => window.clearTimeout(id));
+      document.fonts?.removeEventListener?.("loadingdone", schedule);
+      window.removeEventListener("load", schedule);
+      window.removeEventListener("resize", schedule);
+      window.visualViewport?.removeEventListener("resize", schedule);
       observer.disconnect();
     };
   }, [stage]);
