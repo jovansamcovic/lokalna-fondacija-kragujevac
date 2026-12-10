@@ -84,8 +84,14 @@ export async function Footer() {
           <Image src="/brand/lfkg-znak.png" alt="" width={40} height={40} className="h-10 w-10" />
           <span>{t("copyright", { year })}</span>
           <span>{t("illustration")}</span>
-          <MadeWithLove className="sm:ml-auto" heartClassName="text-[#c2324a]" />
         </div>
+      </div>
+
+      {/* Potpis autora: skroz na dnu, odvojen od ostatka footera */}
+      <div className="relative border-t border-indigo/20 bg-peri-ink/25">
+        <p className="mx-auto m-0 max-w-[1320px] px-5 py-4 text-center text-[13px] font-semibold sm:px-10">
+          <MadeWithLove heartClassName="text-[#c2324a]" />
+        </p>
       </div>
     </footer>
   );

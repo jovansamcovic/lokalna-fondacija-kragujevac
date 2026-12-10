@@ -1,18 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Link } from "@/src/i18n/navigation";
-import { buttonClass } from "@/src/6-shared/ui/button";
+import { ORG } from "@/src/6-shared/config";
 import { DaysLeft } from "@/src/6-shared/ui/countdown";
+import { MadeWithLove } from "@/src/6-shared/ui/made-with-love";
 
-import { useReveal } from "./lib/use-reveal";
+import { useFitSteps, useFlow } from "./lib/use-flow";
 import type { StoryFriend, StoryProject, StoryRound } from "./model/types";
 import { Monument } from "./ui/monument";
 import { ProjectSheet } from "./ui/project-sheet";
 import { ProjectsMap } from "./ui/projects-map";
-import { SolidarityCircle } from "./ui/solidarity-circle";
 
 export type { StoryFriend, StoryProject, StoryRound } from "./model/types";
 
@@ -27,17 +27,16 @@ type Props = {
 };
 
 const fmt = new Intl.NumberFormat("sr-RS");
-const delay = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
 const PRESETS = [500, 1000, 2000, 5000];
-const STEP_COLORS = ["text-[#d97a3c]", "text-peri-ink", "text-[#6f9452]", "text-[#c39a1c]"];
-/** Iste boje kao lukovi na krugu solidarnosti. */
+/** Boje zrna po konkursima: prvi, drugi, … */
 const ROUND_COLORS = ["var(--color-orange)", "var(--color-leaf)", "var(--color-sun)", "var(--color-peri)"];
+const delay = (seconds: number) => ({ "--d": `${seconds.toFixed(2)}s` }) as CSSProperties;
 
-/** Broji od `from` do `to` kad se `run` promeni u true. */
-function useCountUp(to: number, run: boolean, from = 0, ms = 1400) {
+/** Broji od `from` do `to` kad se `run` promeni (svakim ulaskom u korak). */
+function useCountUp(to: number, run: number, from = 0, ms = 1100) {
   const [value, setValue] = useState(to);
   useEffect(() => {
-    if (!run) return;
+    if (run < 0) return;
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : ms;
     let raf = 0;
     const start = performance.now();
@@ -52,308 +51,329 @@ function useCountUp(to: number, run: boolean, from = 0, ms = 1400) {
   return value;
 }
 
+/** Jedan korak toka: vidljiv je samo tekući, ostali su van ekrana i nedostupni (inert). */
+function Step({
+  index,
+  current,
+  labelledBy,
+  className = "",
+  children,
+}: {
+  index: number;
+  current: number;
+  labelledBy: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const on = index === current;
+  return (
+    <section
+      data-step
+      data-on={on ? "" : undefined}
+      className={["fl-step", on ? "fl-on" : "", index < current ? "fl-past" : "", className].join(" ")}
+      aria-labelledby={labelledBy}
+      aria-hidden={!on}
+      inert={!on}
+    >
+      {children}
+    </section>
+  );
+}
+
+/** Tiho dugme „sledeći korak“ na dnu koraka. */
+function NextLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="fl-next">
+      <span aria-hidden="true">↓</span>
+      {children}
+    </button>
+  );
+}
+
 /**
- * Interaktivni deo naslovne, sa običnim skrolovanjem: uvod sa spomenikom i konkursom,
- * prijatelji fondacije, krug solidarnosti sa teglom (×2), projekti na Google mapi i krug konkursa.
- * Animacije svake sekcije počnu kad ona uđe u ekran.
+ * Naslovna kao čist tok bez skrolovanja: sedam koraka, svaki ceo na ekranu, sa jednom mišlju.
+ * Kroz korake vodi diskretna linija tačaka na dnu. Poslednji korak je kontakt (footer).
  */
 export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline, deadlineLabel }: Props) {
   const t = useTranslations("Story");
-  const home = useTranslations("Home");
   const common = useTranslations("Common");
-  const root = useRef<HTMLDivElement>(null);
-  const seen = useReveal(root);
+  const foot = useTranslations("Footer");
+  const stage = useRef<HTMLDivElement>(null);
+  const names = t.raw("nav") as string[];
+  const { current, visit, go } = useFlow(names.length, stage);
+  useFitSteps(stage);
 
   const [amount, setAmount] = useState(1000);
   const [selected, setSelected] = useState<StoryProject | null>(null);
   const closeSheet = useCallback(() => setSelected(null), []);
+  const next = () => go(current + 1);
 
-  const coins = amount / 500;
-  const circleOn = (seen.circle ?? 0) > 0;
-  const doubled = useCountUp(amount * 2, circleOn, amount, 900);
-  const ideas = useCountUp(projects.length, (seen.rounds ?? 0) > 0);
-  const wide = projects.filter((p) => !p.position);
-  const steps = home.raw("how.steps") as { title: string; text: string }[];
+  const doubled = useCountUp(amount * 2, current === 2 ? visit : -1, amount);
+  const ideas = useCountUp(projects.length, current === 4 ? visit : -1, 0, 1200);
+  const closed = rounds.filter((r) => !r.open);
+  const open = rounds.find((r) => r.open);
+  // Zrna iskaču jedno za drugim, kroz sve konkurse redom.
+  const beadOrder = closed.flatMap((round) => projects.filter((p) => p.competition === round.number).map((p) => p.slug));
+  const beadDelay = (slug: string) => 0.3 + beadOrder.indexOf(slug) * 0.06;
 
   return (
-    <div ref={root}>
-      {/* UVOD */}
-      <section data-reveal="hero" className="relative overflow-hidden" aria-labelledby="naslov">
-        <div className="mx-auto max-w-[1320px] px-5 pt-8 pb-14 sm:px-10 sm:pt-12 lg:pb-20">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-            <div className="st-reveal">
-              <p className="m-0 inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-2 text-[14px] font-extrabold shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)]">
-                <span className="st-live h-2.5 w-2.5 rounded-full bg-[#4f9a5a]" aria-hidden="true" />
-                {home("kicker")}
+    <div className="story-flow">
+      <div ref={stage} className="fl-stage">
+        {/* 1 · POČETAK */}
+        <Step index={0} current={current} labelledBy="fl-naslov">
+          <div className="fl-inner fl-two">
+            <div className="fl-txt">
+              <p className="fl-live">
+                <span aria-hidden="true" />
+                {t("hero.live")} · <DaysLeft deadline={deadline} />
               </p>
-              <h1 id="naslov" className="m-0 mt-5 font-alt text-[clamp(40px,6vw,86px)] leading-[0.98] font-extrabold tracking-[-0.02em] text-balance">
-                {t("hero.titleA")} <span className="text-peri-ink">{t("hero.titleB")}</span>
+              <h1 id="fl-naslov" className="fl-h1">
+                {t("hero.titleA")} <em>{t("hero.titleB")}</em>
               </h1>
-              <p className="m-0 mt-6 max-w-[540px] text-[clamp(17px,1.6vw,20px)] leading-[1.55] font-medium">{t("hero.lead")}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/konkurs" className={buttonClass("orange")}>
-                  {home("apply")} →
+              <p className="fl-lead">{t("hero.lead")}</p>
+              <div className="fl-row">
+                <button type="button" onClick={next} className="fl-btn fl-dark">
+                  {t("hero.cta")} →
+                </button>
+                <Link href="/konkurs" className="fl-plain">
+                  {t("hero.apply")}
                 </Link>
-                <Link href="/podrzi" className={buttonClass("outline")}>
-                  {home("donate")}
-                </Link>
-                <a href="#krug" className="ml-1 inline-flex min-h-11 items-center font-bold text-indigo-700 underline underline-offset-4">
-                  {t("hero.how")} ↓
-                </a>
               </div>
             </div>
-            <figure className="m-0 flex flex-col items-center max-lg:order-first">
-              <Monument label={t("hero.monumentAlt")} className="st-art h-auto w-full max-w-[600px] max-lg:max-h-[42svh]" />
-              <figcaption className="st-fill mt-1 text-center font-hand text-[clamp(18px,2vw,24px)] leading-tight text-indigo-700" style={delay(2.2)}>
-                {t("hero.monument")}
-              </figcaption>
-            </figure>
+            <div className="fl-art">
+              <Monument label={t("hero.monumentAlt")} className="st-art fl-monument" />
+            </div>
           </div>
+        </Step>
 
-          {/* Treći konkurs u jednoj traci */}
-          <dl className="st-facts m-0 mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[28px] bg-indigo text-cream sm:grid-cols-2 lg:mt-14 lg:grid-cols-[1.3fr_1fr_1.2fr_auto]">
-            <div className="p-6">
-              <dt className="tag bg-leaf">{home("noteRows.who")}</dt>
-              <dd className="m-0 mt-3 text-[17px] leading-snug font-semibold">{home("noteRows.whoText")}</dd>
-            </div>
-            <div className="p-6">
-              <dt className="tag bg-orange">{home("noteRows.how")}</dt>
-              <dd className="cond m-0 mt-3 text-[30px] whitespace-nowrap">
-                {fmt.format(minRsd)} – {fmt.format(maxRsd)} <span className="text-[0.6em]">{common("rsd")}</span>
-              </dd>
-            </div>
-            <div className="p-6">
-              <dt className="tag bg-cream">{home("noteRows.until")}</dt>
-              <dd className="cond m-0 mt-3 text-[30px]">{deadlineLabel}</dd>
-            </div>
-            <div className="flex items-center justify-center bg-sun p-6 text-indigo">
-              <DaysLeft deadline={deadline} className="cond text-center text-[28px] leading-none" />
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      {/* PRIJATELJI FONDACIJE */}
-      <section className="fr-band" aria-label={t("friends")}>
-        <span className="fr-label">{t("friends")}</span>
-        <div className="fr-wrap">
-          <div className="fr-track">
-            {[0, 1].map((copy) => (
-              <ul key={copy} aria-hidden={copy === 1}>
-                {friends.map((friend) => (
-                  <li key={friend.name}>
-                    {friend.href ? (
-                      <a href={friend.href} target="_blank" rel="noopener" title={friend.role} tabIndex={copy === 1 ? -1 : undefined}>
-                        {friend.name}
-                      </a>
-                    ) : (
-                      <span title={friend.role}>{friend.name}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* KRUG SOLIDARNOSTI: koraci + tegla */}
-      <section id="krug" data-reveal="circle" className="scroll-mt-24" aria-labelledby="krug-naslov">
-        <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-10 lg:py-28">
-          <div className="mb-12 flex flex-wrap items-end gap-x-8 gap-y-2">
-            <h2 id="krug-naslov" className="cond m-0 text-[clamp(48px,8vw,120px)] text-peri-ink">
-              {t("circle.title")}
+        {/* 2 · TI DONIRAŠ */}
+        <Step index={1} current={current} labelledBy="fl-ti">
+          <div className="fl-inner fl-center fl-txt">
+            <p className="fl-kicker">{t("give.kicker")}</p>
+            <h2 id="fl-ti" className="fl-h2">
+              {t("give.title")}
             </h2>
-            <p className="m-0 -rotate-2 pb-2 font-hand text-[clamp(26px,2.6vw,34px)]">{t("circle.hand")}</p>
-          </div>
-
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
-            <ol className="st-steps m-0 list-none p-0">
-              {steps.map((step, i) => (
-                <li key={step.title} style={delay(0.15 + i * 0.15)}>
-                  <span className={`cond ${STEP_COLORS[i % STEP_COLORS.length]}`}>0{i + 1}</span>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <div className="st-calc">
-              <p className="m-0 font-alt text-[22px] font-extrabold">{t("circle.calcTitle")}</p>
-              <p className="cond m-0 mt-3 text-[clamp(52px,6vw,80px)] whitespace-nowrap">
-                {fmt.format(amount)} <span className="text-[0.5em]">{common("rsd")}</span>
-              </p>
-              <input
-                type="range"
-                min={500}
-                max={5000}
-                step={500}
-                value={amount}
-                onChange={(e) => setAmount(Number(e.target.value))}
-                aria-label={t("circle.amountLabel")}
-                aria-valuetext={`${fmt.format(amount)} ${common("rsd")}`}
-                className="st-range w-full"
-              />
-              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("circle.amountLabel")}>
-                {PRESETS.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={amount === value}
-                    onClick={() => setAmount(value)}
-                    className={[
-                      "min-h-10 rounded-full px-4 text-[14px] font-bold",
-                      amount === value ? "bg-indigo text-cream" : "bg-cream shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.15)]",
-                    ].join(" ")}
-                  >
-                    {fmt.format(value)} {common("rsd")}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-8 flex items-end justify-center gap-[clamp(10px,3vw,32px)]">
-                <Jar label={t("circle.you")} count={coins} runKey={seen.circle ?? 0} />
-                <span className="st-x2 cond self-center text-[clamp(44px,6vw,80px)] text-peri-ink" aria-hidden="true">
-                  ×2
-                </span>
-                <Jar label={t("circle.partner")} count={coins} runKey={seen.circle ?? 0} partner wait={1} />
-              </div>
-
-              <p className="m-0 mt-6 text-[17px] font-semibold" aria-live="polite">
-                {t("circle.result", { you: fmt.format(amount), double: fmt.format(doubled) })}
-              </p>
-              <Link href="/podrzi" className={buttonClass("orange", "mt-5")}>
-                {t("circle.cta")} →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PROJEKTI NA MAPI */}
-      <section data-reveal="map" className="bg-fog" aria-labelledby="mapa-naslov">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-28">
-          <div className="st-reveal">
-            <p className="st-kicker">{t("map.kicker")}</p>
-            <h2 id="mapa-naslov" className="st-h2">
-              {t("map.titleA")} <span className="text-peri-ink">{t("map.titleB")}</span>
-            </h2>
-            <p className="st-lead m-0 mt-4">{t("map.text")}</p>
-            <Link href="/projekti" className={buttonClass("dark", "mt-7")}>
-              {t("map.all")} →
-            </Link>
-          </div>
-          <div className="flex min-w-0 flex-col gap-3">
-            <ProjectsMap projects={projects} onSelect={setSelected} className="st-map-box w-full" />
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="mr-1 text-[13px] font-bold text-indigo-700">{t("map.wide")}:</span>
-              {wide.map((p) => (
-                <button
-                  key={p.slug}
-                  type="button"
-                  onClick={() => setSelected(p)}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white py-1 pr-3.5 pl-1 text-[13px] font-semibold shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)] hover:shadow-[inset_0_0_0_2px_var(--color-peri-ink)]"
-                >
-                  <span className={`st-pin st-pin-sm ${p.color}`}>{p.number}</span>
-                  {p.title}
+            <p className="fl-amount">
+              {fmt.format(amount)} <small>{common("rsd")}</small>
+            </p>
+            <input
+              type="range"
+              min={500}
+              max={5000}
+              step={500}
+              value={amount}
+              onChange={(e) => setAmount(Number(e.target.value))}
+              aria-label={t("give.amountLabel")}
+              aria-valuetext={`${fmt.format(amount)} ${common("rsd")}`}
+              className="fl-range"
+            />
+            <div className="fl-presets" role="group" aria-label={t("give.amountLabel")}>
+              {PRESETS.map((value) => (
+                <button key={value} type="button" aria-pressed={amount === value} onClick={() => setAmount(value)}>
+                  {fmt.format(value)} {common("rsd")}
                 </button>
               ))}
             </div>
+            <NextLink onClick={next}>{t("give.next")}</NextLink>
           </div>
-        </div>
-      </section>
+        </Step>
 
-      {/* DOSAD: krug konkursa */}
-      <section data-reveal="rounds" aria-labelledby="krugovi-naslov">
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-20 sm:px-10 lg:grid-cols-2 lg:gap-16 lg:py-28">
-          <SolidarityCircle projects={projects} rounds={rounds} count={ideas} onSelect={setSelected} />
-          <div className="st-reveal">
-            <p className="st-kicker">{t("rounds.kicker")}</p>
-            <h2 id="krugovi-naslov" className="st-h2">
-              {t("rounds.titleA")} <span className="text-peri-ink">{t("rounds.titleB")}</span>
+        {/* 3 · UDVOSTRUČENO */}
+        <Step index={2} current={current} labelledBy="fl-dupla">
+          <div className="fl-inner fl-center fl-txt">
+            <p className="fl-kicker">{t("double.kicker")}</p>
+            <h2 id="fl-dupla" className="fl-h2">
+              {t("double.titleA")} <em>{t("double.titleB")}</em> {t("double.titleC")}
             </h2>
-            <ol className="st-tl">
-              {rounds.map((round, i) => (
-                <li key={round.number}>
-                  <span
-                    className={round.open ? "st-tl-mk st-tl-open" : "st-tl-mk"}
-                    style={round.open ? undefined : { background: ROUND_COLORS[i % ROUND_COLORS.length] }}
-                    aria-hidden="true"
-                  >
-                    {!round.open && (
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 8.5l3.2 3.2L13 4.8" />
-                      </svg>
-                    )}
-                  </span>
-                  <div>
-                    <p className="st-tl-head">
-                      <b>{common("competition", { number: round.number })}</b>
-                      <span className={round.open ? "st-tl-chip st-tl-live" : "st-tl-chip"}>
-                        {round.open ? t("rounds.open") : round.season}
-                      </span>
-                    </p>
-                    {round.open ? (
-                      <>
-                        <p className="st-tl-sub">
-                          {t("rounds.deadline", { date: deadlineLabel })} · <DaysLeft deadline={deadline} />
-                        </p>
-                        <Link href="/konkurs" className={buttonClass("orange", "mt-3")}>
-                          {t("rounds.apply", { next: projects.length + 1 })} →
-                        </Link>
-                      </>
-                    ) : (
-                      <p className="st-tl-sub">
-                        {t.rich("rounds.row", {
-                          count: round.supported ?? 0,
-                          amount: fmt.format(round.totalRsd ?? 0),
-                          b: (chunks) => <strong>{chunks}</strong>,
-                        })}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="st-x2-note">
-              <span aria-hidden="true">×2</span>
-              <p>{t("rounds.double")}</p>
+            <div className="fl-eq" aria-live="polite">
+              <span className="fl-eq-a">
+                {fmt.format(amount)}
+                <small> {common("rsd")}</small>
+              </span>
+              <span className="fl-eq-x" aria-hidden="true">
+                ×2
+              </span>
+              <span className="fl-eq-b">
+                {fmt.format(doubled)}
+                <small> {common("rsd")}</small>
+              </span>
+            </div>
+            <NextLink onClick={next}>{t("double.next")}</NextLink>
+          </div>
+        </Step>
+
+        {/* 4 · IDEJE U GRADU */}
+        <Step index={3} current={current} labelledBy="fl-mapa">
+          <div className="fl-inner fl-two">
+            <div className="fl-txt">
+              <p className="fl-kicker">{t("map.kicker")}</p>
+              <h2 id="fl-mapa" className="fl-h2">
+                {t("map.titleA")} <em>{t("map.titleB")}</em>
+              </h2>
+              <p className="fl-lead">{t("map.text")}</p>
+              <NextLink onClick={next}>{t("map.next")}</NextLink>
+            </div>
+            <div className="fl-art">
+              <ProjectsMap projects={projects} onSelect={setSelected} className="fl-map" />
             </div>
           </div>
+        </Step>
+
+        {/* 5 · DOSAD: zrna po konkursima */}
+        <Step index={4} current={current} labelledBy="fl-dosad">
+          <div className="fl-inner fl-center fl-txt">
+            <p className="fl-kicker">{t("rounds.kicker")}</p>
+            <h2 id="fl-dosad" className="fl-h2">
+              <span className="fl-big">{ideas}</span>
+              <br />
+              {t("rounds.title")}
+            </h2>
+            <div className="fl-rounds">
+              {closed.map((round, ri) => {
+                const list = projects.filter((p) => p.competition === round.number);
+                return (
+                  <div key={round.number} className="fl-round">
+                    <div className="fl-beads">
+                      {list.map((p) => (
+                          <button
+                            key={p.slug}
+                            type="button"
+                            className="fl-bead"
+                            style={{ ...delay(beadDelay(p.slug)), background: ROUND_COLORS[ri % ROUND_COLORS.length] }}
+                            onClick={() => setSelected(p)}
+                            aria-label={`${p.number}: ${p.title}`}
+                            title={p.title}
+                          >
+                            {p.number}
+                          </button>
+                      ))}
+                    </div>
+                    <p>
+                      {common("competition", { number: round.number })}
+                      <small>{t("rounds.when", { season: round.season ?? "", count: list.length })}</small>
+                    </p>
+                  </div>
+                );
+              })}
+              {open && (
+                <div className="fl-round">
+                  <div className="fl-beads">
+                    <button
+                      type="button"
+                      className="fl-bead fl-bead-open"
+                      style={delay(0.5 + beadOrder.length * 0.06)}
+                      onClick={() => go(5)}
+                      aria-label={t("rounds.apply", { next: projects.length + 1 })}
+                    >
+                      {projects.length + 1}
+                    </button>
+                  </div>
+                  <p>
+                    {common("competition", { number: open.number })}
+                    <small>
+                      {t("rounds.open")} · <DaysLeft deadline={deadline} />
+                    </small>
+                  </p>
+                </div>
+              )}
+            </div>
+            <NextLink onClick={next}>{t("rounds.next")}</NextLink>
+          </div>
+        </Step>
+
+        {/* 6 · TVOJ RED */}
+        <Step index={5} current={current} labelledBy="fl-red">
+          <div className="fl-inner fl-center fl-txt">
+            <p className="fl-kicker">{t("choose.kicker")}</p>
+            <h2 id="fl-red" className="fl-h2">
+              {t("choose.titleA")} <em>{t("choose.titleB")}</em>
+            </h2>
+            <div className="fl-choices">
+              <article className="fl-choice bg-sun">
+                <h3>{t("choose.ideaTitle")}</h3>
+                <p>{t("choose.ideaText", { min: fmt.format(minRsd), max: fmt.format(maxRsd), date: deadlineLabel })}</p>
+                <Link href="/konkurs" className="fl-btn fl-dark">
+                  {t("choose.apply")} →
+                </Link>
+              </article>
+              <article className="fl-choice bg-peri">
+                <h3>{t("choose.giveTitle")}</h3>
+                <p>{t("choose.giveText")}</p>
+                <Link href="/podrzi" className="fl-btn bg-sun">
+                  {t("choose.donate")} →
+                </Link>
+              </article>
+            </div>
+          </div>
+        </Step>
+
+        {/* 7 · KONTAKT (footer naslovne) */}
+        <Step index={6} current={current} labelledBy="fl-kontakt" className="fl-foot">
+          <div className="fl-inner">
+            <div className="fl-foot-grid fl-txt">
+              <div>
+                <p className="fl-hand">{foot("kicker")}</p>
+                <a id="fl-kontakt" href={`mailto:${ORG.email}`} className="fl-mail">
+                  {ORG.email}
+                </a>
+                <ul className="fl-social">
+                  <li><a href={ORG.instagram} target="_blank" rel="noopener">Instagram</a></li>
+                  <li><a href={ORG.facebook} target="_blank" rel="noopener">Facebook</a></li>
+                  <li><a href={ORG.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+                </ul>
+              </div>
+              <section aria-labelledby="fl-prijatelji" className="fl-friends">
+                <h2 id="fl-prijatelji">{foot("friends")}</h2>
+                <ul>
+                  {friends.map((friend) => (
+                    <li key={friend.name} title={friend.role}>
+                      {friend.href ? (
+                        <a href={friend.href} target="_blank" rel="noopener">
+                          {friend.name}
+                        </a>
+                      ) : (
+                        friend.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+            <p className="fl-legal">
+              {foot("copyright", { year: new Date().getFullYear() })} · {foot("illustration")}
+            </p>
+          </div>
+          {/* Potpis autora: skroz na dnu, odvojen od ostatka */}
+          <p className="fl-credit">
+            <MadeWithLove heartClassName="text-[#c2324a]" />
+          </p>
+        </Step>
+      </div>
+
+      {/* Diskretna linija tačaka */}
+      <nav className="fl-dots" aria-label={t("line")}>
+        <span className="fl-count" aria-hidden="true">
+          {String(current + 1).padStart(2, "0")} / {String(names.length).padStart(2, "0")}
+        </span>
+        <div className="fl-track" style={{ "--p": current / (names.length - 1) } as CSSProperties}>
+          <span className="fl-fill" aria-hidden="true" />
+          {names.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => go(i)}
+              className={["fl-dot", i < current ? "fl-done" : "", i === current ? "fl-cur" : ""].join(" ")}
+              aria-current={i === current ? "step" : undefined}
+              aria-label={t("step", { number: i + 1, name })}
+            >
+              <i />
+              <span>{name}</span>
+            </button>
+          ))}
         </div>
-      </section>
+      </nav>
 
       <ProjectSheet project={selected} onClose={closeSheet} />
     </div>
-  );
-}
-
-type JarProps = { label: string; count: number; runKey: number; partner?: boolean; wait?: number };
-
-/** Tegla u koju padaju novčići (jedan novčić = 500 din). */
-function Jar({ label, count, runKey, partner = false, wait = 0 }: JarProps) {
-  const perRow = 3;
-  return (
-    <figure className="st-jar-sm m-0 flex flex-col items-center">
-      <div className="st-jar relative">
-        {runKey > 0 &&
-          Array.from({ length: count }, (_, i) => (
-            <span
-              key={`${runKey}-${i}`}
-              className={`st-coin ${partner ? "bg-peri" : "bg-sun"}`}
-              style={
-                {
-                  left: `calc(${(i % perRow) * (100 / perRow)}% + ${Math.floor(i / perRow) % 2 ? 6 : 3}px)`,
-                  bottom: `calc(${Math.floor(i / perRow)} * var(--coin) * 0.62 + 6px)`,
-                  "--d": `${wait + i * 0.08}s`,
-                } as CSSProperties
-              }
-            />
-          ))}
-      </div>
-      <figcaption className="mt-3 text-center text-[14px] font-bold">{label}</figcaption>
-    </figure>
   );
 }

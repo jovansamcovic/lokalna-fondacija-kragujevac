@@ -37,7 +37,7 @@ Dok fotografija ne postoji, kartica projekta prikazuje boju i broj, pa sajt radi
 
 | Ruta | Sadržaj |
 | --- | --- |
-| `/` | Uvod sa spomenikom „Prekinuti let” i trakom trećeg konkursa → traka prijatelja fondacije → krug solidarnosti (koraci i tegla ×2) → projekti na Google mapi → krug konkursa (ogrlica od 15 projekata, treći otvoren) → izdvojeni projekti → poziv na donaciju. Obično skrolovanje; animacije počnu kad sekcija uđe u ekran. |
+| `/` | Čist tok bez skrolovanja, sedam koraka (ceo korak je uvek na ekranu): početak sa spomenikom „Prekinuti let” → ti doniraš → udvostručeno → ideje na Google mapi → dosad (zrna po konkursima, 16. otvoreno) → tvoj red → kontakt. Kroz korake vodi diskretna linija tačaka na dnu, dugme u koraku, točkić, tastatura i prevlačenje prstom. Footer naslovne je poslednji korak; prijatelji fondacije su samo tamo i u footeru ostalih stranica. |
 | `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
 | `/projekti/` | Zid polaroida sa svih 15 projekata, filter po konkursu |
 | `/projekti/[slug]/` | Priča o projektu (posebna stranica za svaki projekat, dobra za pretragu) |
@@ -75,8 +75,8 @@ src/
   2-pages/                    sastavljanje stranica
   3-widgets/donation          izbor iznosa + IPS QR kod (client)
   3-widgets/project-wall      zid polaroida sa filterom (client)
-  3-widgets/home-story        interaktivni deo naslovne: uvod, prijatelji, tegla ×2, Google mapa, krug konkursa (client)
-  4-features/header, footer   footer: „Prijatelji fondacije“ i Made with ♥ by Jovan Samčović
+  3-widgets/home-story        naslovna kao tok bez skrola: koraci, linija tačaka, Google mapa, kartica projekta (client)
+  4-features/header, footer   footer: „Prijatelji fondacije“; „Made with ♥ by Jovan Samčović“ u posebnoj traci na samom dnu
   4-features/competition-note zakačena žuta cedulja sa odbrojavanjem
   4-features/project-card     polaroid
   5-entities/project          15 projekata (tekst skraćen sa lfkg.rs/news)
