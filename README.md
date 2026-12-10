@@ -1,7 +1,7 @@
 # lfkg.rs
 
-Sajt Lokalne fondacije Kragujevac. Napravljen po uzoru na
-[ana-mijatovic](https://github.com/jovansamcovic/ana-mijatovic): isti stek i iste konvencije.
+Sajt Lokalne fondacije Kragujevac. 
+
 
 - **Next.js 16** (App Router, `proxy.ts` umesto `middleware.ts`)
 - **React 19**, **TypeScript**
@@ -30,12 +30,14 @@ Dok fotografija ne postoji, kartica projekta prikazuje boju i broj, pa sajt radi
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Pun URL sajta (kanonski linkovi, sitemap, deljenje). Podrazumevano `https://lfkg.rs`. |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Kod za Google Search Console (meta oznaka). |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Ključ za Maps JavaScript API (mapa projekata na naslovnoj). U Google Cloud konzoli ograničiti ga na `lfkg.rs/*` i `*.vercel.app/*`. Bez ključa se umesto mape prikazuje spisak mesta. |
+| `NEXT_PUBLIC_GOOGLE_MAP_ID` | Map ID iz Google Cloud konzole (Map Management). Potreban za markere; bez njega se koristi Google-ov `DEMO_MAP_ID`, dovoljan za razvoj. |
 
 ## Stranice
 
 | Ruta | Sadržaj |
 | --- | --- |
-| `/` | Treći konkurs, brojke, „Krug solidarnosti“, izdvojeni projekti, poziv na donaciju |
+| `/` | Priča u šest segmenata preko celog ekrana: spomenik „Prekinuti let” → ti doniraš → ×2 → projekti na Google mapi → dva zatvorena kruga i treći otvoren → tvoj red. Kroz segmente se lista jedan po jedan (točkić, prst, tastatura); dole je traka sa prijateljima fondacije. |
 | `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
 | `/projekti/` | Zid polaroida sa svih 15 projekata, filter po konkursu |
 | `/projekti/[slug]/` | Priča o projektu (posebna stranica za svaki projekat, dobra za pretragu) |
@@ -73,6 +75,7 @@ src/
   2-pages/                    sastavljanje stranica
   3-widgets/donation          izbor iznosa + IPS QR kod (client)
   3-widgets/project-wall      zid polaroida sa filterom (client)
+  3-widgets/home-story        naslovna kao priča: segmenti, listanje po segmentima, Google mapa, donja traka (client)
   4-features/header, footer   footer: „Prijatelji fondacije“ i Made with ♥ by Jovan Samčović
   4-features/competition-note zakačena žuta cedulja sa odbrojavanjem
   4-features/project-card     polaroid
@@ -97,4 +100,6 @@ dokumenta), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json
 - [ ] **Podaci za uplatu**: preuzeti iz IPS QR koda sa lfkg.rs/donors (račun 340-0000100036683-70, primalac „Lokalna fondacija KG“, šifra 287). Skenirati novi QR jednom bankarskom aplikacijom pre objave.
 - [ ] **Prijatelji fondacije** (`src/5-entities/friend`): dopuniti, dodati linkove ili logotipe.
 - [ ] **Logo**: u `public/brand/` je PNG izrezan iz objave; zameniti originalnim SVG-om ako postoji.
+- [ ] **Koordinate projekata** (`position` u `src/5-entities/project/model/projects.ts`): za Šumarice i Bubanj su upisani orijentiri (spomen-park, jezero Bubanj), a mural je u centru grada. Zameniti tačnim adresama. Projekti bez mesta (ceo grad, Rudnik, Kancelarija za mlade) su ispod mape kao dugmići.
+- [ ] **Google mape**: napraviti ključ i Map ID, upisati ih u Vercel (Environment Variables) i ponovo objaviti.
 - [ ] **Info sesija 23. decembra**: kad se zna mesto i vreme, upisati ih u `messages/sr.json` (`Konkurs.info`).

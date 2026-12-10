@@ -87,3 +87,468 @@ details[open] .faq-sign {
     transition: none !important;
   }
 }
+
+@layer components {
+/* ————————————————————————————————————————————————
+   Početna kao priča (src/3-widgets/home-story)
+   Svaki segment je visok tačno koliko ekran ispod zaglavlja;
+   listanje po segmentima radi use-segment-pager.ts.
+   ———————————————————————————————————————————————— */
+:root {
+  --story-hdr: 76px;
+  --story-dock: 64px;
+}
+
+html.story-snap {
+  scroll-padding-top: var(--story-hdr);
+  /* Rezerva za traku za skrol i promenu veličine prozora. */
+  scroll-snap-type: y proximity;
+  overscroll-behavior-y: none;
+}
+
+html.story-snap footer {
+  scroll-snap-align: end;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+html.story-lock {
+  overflow: hidden;
+}
+
+.story-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--story-hdr));
+  padding: clamp(12px, 3svh, 40px) 0 calc(var(--story-dock) + env(safe-area-inset-bottom) + clamp(12px, 2.5svh, 32px));
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.story-seg:nth-child(even) {
+  background: var(--color-fog);
+}
+
+.story-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 3svh, 64px);
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 640px) {
+  .story-inner {
+    padding: 0 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .story-inner {
+    column-gap: clamp(40px, 5vw, 96px);
+  }
+}
+
+.st-h1 {
+  font-size: clamp(30px, min(5.2vw, 6.2svh), 78px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.st-h2 {
+  margin: 0;
+  font-family: var(--font-alt);
+  font-weight: 800;
+  font-size: clamp(28px, min(4.4vw, 5.6svh), 64px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.st-kicker {
+  margin: 0 0 clamp(6px, 1.4svh, 16px);
+  font-family: var(--font-cond);
+  text-transform: uppercase;
+  font-size: clamp(16px, 2.2svh, 22px);
+  letter-spacing: 0.04em;
+  color: var(--color-peri-ink);
+}
+
+.st-lead {
+  font-size: clamp(15px, 2.2svh, 20px);
+  line-height: 1.5;
+}
+
+.st-btn {
+  min-height: clamp(46px, 6.4svh, 56px);
+  padding-inline: clamp(18px, 2.4vw, 28px);
+  font-size: clamp(15px, 2svh, 17px);
+}
+
+/* Spomenik na naslovnoj: na telefonu iznad teksta, nizak; na velikom ekranu do 60% visine. */
+.st-monument {
+  max-height: min(24svh, 280px);
+}
+
+/* Nizak telefon: uvodni pasus se ne vidi, da cela naslovna stane na ekran. */
+@media (max-width: 1023px) and (max-height: 760px) {
+  .st-hero-lead,
+  .st-optional {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .st-monument {
+    max-height: min(64svh, 600px);
+  }
+}
+
+/* Mapa */
+.st-map-box {
+  height: clamp(170px, 32svh, 380px);
+}
+
+@media (min-width: 1024px) {
+  .st-map-box {
+    height: min(60svh, 560px);
+  }
+}
+
+.st-map-fallback {
+  background-color: var(--color-cream);
+  background-image: radial-gradient(rgba(36, 22, 110, 0.14) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+  box-shadow: inset 0 0 0 1.5px rgba(36, 22, 110, 0.12);
+}
+
+.st-pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--color-cream);
+  box-shadow: 0 4px 12px rgba(36, 22, 110, 0.35);
+  font-family: var(--font-cond);
+  font-size: 15px;
+  color: var(--color-indigo);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.st-pin:hover {
+  transform: scale(1.15);
+}
+
+.st-pin-sm {
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.st-chips {
+  scrollbar-width: none;
+}
+
+.st-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Kratak ekran (telefon položen, mali telefon): sakrij sporedni tekst uz mapu. */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .st-map-text {
+    display: none !important;
+  }
+}
+
+/* Telefon položen: tekst i slika jedno pored drugog, da segment stane u nisku visinu. */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+  .story-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  .st-monument {
+    max-height: 50svh;
+  }
+  .st-caption,
+  .st-kicker {
+    display: none !important;
+  }
+  .st-map-box {
+    height: 43svh;
+  }
+}
+
+/* Klizač za iznos */
+.st-range {
+  height: 44px;
+  accent-color: var(--color-peri-ink);
+  cursor: pointer;
+}
+
+/* Tegle i novčići */
+.st-jar-lg {
+  --coin: clamp(30px, 5svh, 44px);
+  --jar-w: calc(var(--coin) * 4 + 22px);
+  --jar-h: calc(var(--coin) * 5.2);
+}
+
+.st-jar-sm {
+  --coin: clamp(24px, 4svh, 38px);
+  --jar-w: calc(var(--coin) * 3 + 20px);
+  --jar-h: calc(var(--coin) * 6.4);
+}
+
+.st-jar {
+  width: var(--jar-w);
+  height: var(--jar-h);
+  border: 4px solid var(--color-indigo);
+  border-top: 0;
+  border-radius: 18px 18px 44px 44px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.st-jar::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: -12px;
+  height: 14px;
+  border-radius: 8px;
+  background: var(--color-indigo);
+}
+
+.st-coin {
+  position: absolute;
+  width: var(--coin);
+  height: var(--coin);
+  border-radius: 50%;
+  border: 3px solid var(--color-indigo);
+  box-shadow: inset -4px -4px 0 rgba(36, 22, 110, 0.15);
+  animation: st-drop 0.7s cubic-bezier(0.55, 0, 0.8, 0.4) var(--d, 0s) both;
+}
+
+@keyframes st-drop {
+  0% {
+    transform: translateY(calc(var(--jar-h) * -1.4)) rotate(-90deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(5px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.st-x2 {
+  transform: scale(0) rotate(-20deg);
+}
+
+[data-on] .st-x2 {
+  animation: st-pop 0.7s 1s cubic-bezier(0.3, 1.7, 0.5, 1) forwards;
+}
+
+@keyframes st-pop {
+  to {
+    transform: none;
+  }
+}
+
+/* Ulazak teksta */
+.st-reveal > * {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+[data-on] .st-reveal > * {
+  animation: st-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+[data-on] .st-reveal > :nth-child(2) { animation-delay: 0.12s; }
+[data-on] .st-reveal > :nth-child(3) { animation-delay: 0.24s; }
+[data-on] .st-reveal > :nth-child(4) { animation-delay: 0.36s; }
+[data-on] .st-reveal > :nth-child(5) { animation-delay: 0.48s; }
+[data-on] .st-reveal > :nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes st-up {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Crtež: obrisi se iscrtavaju, boje se pojave posle */
+.st-art .st-draw,
+.st-ring .st-draw {
+  fill: none;
+  stroke: var(--color-indigo);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.st-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+[data-on] .st-draw {
+  animation: st-draw 1.3s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards;
+}
+
+[data-on] .st-draw-slow {
+  animation-duration: 1.9s;
+}
+
+.st-fill {
+  opacity: 0;
+}
+
+[data-on] .st-fill {
+  animation: st-fade 0.9s ease var(--d, 0s) forwards;
+}
+
+@keyframes st-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes st-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Krugovi konkursa */
+.st-arc {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+[data-on] .st-arc {
+  animation: st-draw 1.2s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards;
+}
+
+[data-on] .st-arc-open {
+  animation: st-open 1.2s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0s) forwards, st-breathe 2.4s ease-in-out calc(var(--d, 0s) + 1.2s) infinite;
+}
+
+@keyframes st-open {
+  to {
+    stroke-dashoffset: 0.38;
+  }
+}
+
+@keyframes st-breathe {
+  0%, 100% {
+    stroke-dashoffset: 0.38;
+  }
+  50% {
+    stroke-dashoffset: 0.3;
+  }
+}
+
+.st-live {
+  animation: st-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes st-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Prijatelji fondacije u donjoj traci */
+.st-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.st-marquee-track {
+  animation: st-marquee 38s linear infinite;
+}
+
+.st-marquee:hover .st-marquee-track,
+.st-marquee:focus-within .st-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes st-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Kartica projekta */
+.st-sheet {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+
+.st-sheet-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s;
+}
+
+.st-sheet-box {
+  animation: st-sheet-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes st-sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 639px) {
+  @keyframes st-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-reveal > *,
+  .st-fill,
+  .st-x2 {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+  .st-draw,
+  .st-arc {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+  .st-arc-open {
+    stroke-dashoffset: 0.38;
+  }
+  .st-coin,
+  .st-live,
+  .st-sheet-box {
+    animation: none !important;
+  }
+  .st-marquee {
+    overflow-x: auto;
+  }
+  .st-marquee-track {
+    animation: none;
+  }
+}
+}

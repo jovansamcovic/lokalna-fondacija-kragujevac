@@ -10,6 +10,7 @@
     "assets": "node scripts/fetch-assets.mjs"
   },
   "dependencies": {
+    "@vis.gl/react-google-maps": "^1.10.2",
     "next": "^16.2.4",
     "next-intl": "^4.11.0",
     "qrcode": "^1.5.4",

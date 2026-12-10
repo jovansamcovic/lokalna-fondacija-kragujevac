@@ -18,7 +18,39 @@ export async function Footer() {
   return (
     <footer className="relative overflow-hidden bg-peri text-indigo">
       <Flower className="pointer-events-none absolute -top-6 right-[6%] w-24 text-sun sm:w-32" />
-      <div className="relative mx-auto max-w-[1320px] px-5 pt-20 pb-10 sm:px-10 sm:pt-28">
+      <div className="relative mx-auto max-w-[1320px] px-5 pt-16 pb-10 sm:px-10 sm:pt-24">
+        {/* Prijatelji fondacije: prvo što se vidi u footeru, sa ulogom svakog. */}
+        <section aria-labelledby="prijatelji" className="mb-16 sm:mb-20">
+          <h2 id="prijatelji" className="cond m-0 mb-6 text-[clamp(40px,6vw,72px)] text-cream">
+            {t("friends")}
+          </h2>
+          <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-4">
+            {friends.map((friend, index) => {
+              const inner = (
+                <>
+                  <span className="block font-alt text-[clamp(17px,2vw,22px)] leading-tight font-extrabold">{friend.name}</span>
+                  <span className="mt-1.5 block text-[13px] leading-snug font-medium text-indigo-700">{friend.role}</span>
+                </>
+              );
+              const box = [
+                "block h-full rounded-[20px] p-4 no-underline sm:p-5",
+                index === 0 ? "bg-sun" : "bg-cream",
+              ].join(" ");
+              return (
+                <li key={friend.name}>
+                  {friend.href ? (
+                    <a href={friend.href} target="_blank" rel="noopener" className={`${box} transition-transform hover:-translate-y-0.5`}>
+                      {inner}
+                    </a>
+                  ) : (
+                    <div className={box}>{inner}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
         <p className="m-0 font-hand text-[clamp(28px,3vw,40px)] text-cream">{t("kicker")}</p>
         <a
           href={`mailto:${ORG.email}`}
@@ -27,34 +59,7 @@ export async function Footer() {
           {ORG.email}
         </a>
 
-        <div className="mt-16 grid grid-cols-1 gap-12 border-t-2 border-indigo pt-12 lg:grid-cols-[1.6fr_1fr_1fr]">
-          <section aria-labelledby="prijatelji">
-            <h2 id="prijatelji" className="cond m-0 mb-6 text-[44px] text-cream">
-              {t("friends")}
-            </h2>
-            <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
-              {friends.map((friend) => (
-                <li key={friend.name}>
-                  {friend.href ? (
-                    <a
-                      href={friend.href}
-                      target="_blank"
-                      rel="noopener"
-                      title={friend.role}
-                      className="inline-flex min-h-11 items-center rounded-full bg-cream px-4 font-semibold no-underline hover:bg-sun"
-                    >
-                      {friend.name}
-                    </a>
-                  ) : (
-                    <span title={friend.role} className="inline-flex min-h-11 items-center rounded-full bg-cream px-4 font-semibold">
-                      {friend.name}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-
+        <div className="mt-16 grid grid-cols-1 gap-12 border-t-2 border-indigo pt-12 sm:grid-cols-2 lg:grid-cols-4">
           <nav aria-label={t("nav")}>
             <h2 className="cond m-0 mb-6 text-[28px] text-cream">{t("nav")}</h2>
             <ul className="m-0 flex list-none flex-col gap-2 p-0 font-semibold">
