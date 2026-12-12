@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DonationWidget } from "@/src/3-widgets/donation";
+import { getProjects } from "@/src/5-entities/project/api/projects";
 import { ORG, PAYMENT, SITE_URL } from "@/src/6-shared/config";
 import { localizedPath } from "@/src/i18n/routing";
 import { buttonClass } from "@/src/6-shared/ui/button";
@@ -12,7 +13,11 @@ const EVENT_COLORS = ["bg-peri", "bg-leaf", "bg-orange"];
 export async function PodrziPage() {
   const t = await getTranslations("Podrzi");
   const locale = await getLocale();
-  const where = t.raw("where") as { tag: string; value: string; text: string }[];
+  // "{projects}" u porukama zamenjuje se brojem objavljenih projekata iz Payload-a.
+  const projectCount = (await getProjects()).length;
+  const where = (t.raw("where") as { tag: string; value: string; text: string }[]).map((row) =>
+    row.value === "{projects}" ? { ...row, value: t("projectsValue", { count: projectCount }) } : row,
+  );
   const events = t.raw("events") as { kicker: string; title: string; text: string }[];
 
   const donateJsonLd = {

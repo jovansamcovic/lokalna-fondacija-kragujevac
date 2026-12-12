@@ -1,6 +1,7 @@
 /**
- * Jednom, pre objavljivanja: preuzima fotografije projekata i konkursnu dokumentaciju
- * sa starog sajta (lfkg.rs) u public/. Pokretanje: `npm run assets`.
+ * Jednom, pre objavljivanja: preuzima konkursnu dokumentaciju sa starog sajta (lfkg.rs)
+ * u public/. Pokretanje: `npm run assets`. (Fotografije projekata su sada u Payload-u;
+ * `npm run seed` ih prebacuje sa starog sajta.)
  * Fajlovi koji već postoje se preskaču.
  */
 import fs from "node:fs/promises";
@@ -8,12 +9,6 @@ import path from "node:path";
 
 const OLD = process.env.OLD_SITE_URL ?? "https://lfkg.rs";
 const ROOT = path.resolve(import.meta.dirname, "..");
-
-const PHOTOS = [
-  "pomerime", "reciklica", "desavanja", "piskolovka", "nuka", "snajke", "mural",
-  "srce", "male-ruke", "karaman", "staza", "objektivno", "sto-tenis",
-];
-const PHOTO_EXT = { mural: "jpeg", srce: "jpeg" };
 
 const DOCUMENTS = [
   "Отворен позив за иницијативе.docx",
@@ -38,11 +33,6 @@ async function download(url, target) {
   console.log("↓", path.relative(ROOT, target));
 }
 
-for (const name of PHOTOS) {
-  const ext = PHOTO_EXT[name] ?? "jpg";
-  await download(`${OLD}/assets/pictures-news/${name}-landscape.${ext}`, path.join(ROOT, "public/projekti", `${name}.jpg`));
-}
-
 for (const file of DOCUMENTS) {
   await download(
     `${OLD}/assets/documents/competition_3/${encodeURIComponent(file)}`,
@@ -50,4 +40,4 @@ for (const file of DOCUMENTS) {
   );
 }
 
-console.log("Gotovo. Pokreni `npm run build` da bi se fotografije pojavile na karticama.");
+console.log("Gotovo.");

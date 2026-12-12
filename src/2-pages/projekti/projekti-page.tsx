@@ -1,25 +1,24 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { ProjectWall } from "@/src/3-widgets/project-wall";
-import { PROJECTS } from "@/src/5-entities/project";
-import { projectPhoto } from "@/src/5-entities/project/lib/photo";
+import { getProjects, summarize } from "@/src/5-entities/project/api/projects";
 import { inScript } from "@/src/6-shared/lib/translit";
 import { ButtonLink } from "@/src/6-shared/ui/button";
 
 export async function ProjektiPage() {
   const t = await getTranslations("Projekti");
   const locale = await getLocale();
-  const items = inScript(locale, PROJECTS).map((project, index) => ({
-    project,
+  const items = inScript(locale, await getProjects()).map((project, index) => ({
+    project: summarize(project),
     index,
-    photo: projectPhoto(project.image),
+    photo: project.photo?.url ?? null,
   }));
 
   return (
     <>
       <section className="ui-sec !pb-10">
         <div className="ui-wrap">
-          <p className="ui-kicker">{t("hand")}</p>
+          <p className="ui-kicker">{t("hand", { count: items.length })}</p>
           <h1 className="ui-h1">{t("title")}</h1>
           <p className="ui-lead">{t("lead")}</p>
         </div>

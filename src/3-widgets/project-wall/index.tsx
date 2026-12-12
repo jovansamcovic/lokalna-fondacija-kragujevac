@@ -4,21 +4,26 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ProjectCard } from "@/src/4-features/project-card";
-import type { Project } from "@/src/5-entities/project";
+import type { ProjectSummary } from "@/src/5-entities/project";
 
-type Item = { project: Project; index: number; photo: string | null };
+type Item = { project: ProjectSummary; index: number; photo: string | null };
 
 /** Svi projekti sa filterom po konkursu. */
 export function ProjectWall({ items }: { items: Item[] }) {
   const t = useTranslations("Projekti");
   const common = useTranslations("Common");
-  const [filter, setFilter] = useState<0 | 1 | 2>(0);
+  const [filter, setFilter] = useState(0);
 
   const visible = items.filter((item) => filter === 0 || item.project.competition === filter);
-  const options: { value: 0 | 1 | 2; label: string; count: number }[] = [
+  // Dugme za svaki konkurs koji ima bar jedan projekat; novi konkurs se pojavi sam.
+  const competitions = [...new Set(items.map((i) => i.project.competition))].sort((a, b) => a - b);
+  const options: { value: number; label: string; count: number }[] = [
     { value: 0, label: t("all"), count: items.length },
-    { value: 1, label: common("competition", { number: 1 }), count: items.filter((i) => i.project.competition === 1).length },
-    { value: 2, label: common("competition", { number: 2 }), count: items.filter((i) => i.project.competition === 2).length },
+    ...competitions.map((number) => ({
+      value: number,
+      label: common("competition", { number }),
+      count: items.filter((i) => i.project.competition === number).length,
+    })),
   ];
 
   return (

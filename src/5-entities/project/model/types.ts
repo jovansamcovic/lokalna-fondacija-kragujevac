@@ -1,21 +1,33 @@
+import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
+
+export type ProjectPhoto = {
+  url: string;
+  alt: string;
+  width: number | null;
+  height: number | null;
+};
+
+/** Projekat kako ga prikazuje sajt. Podaci dolaze iz Payload-a (kolekcija `projects`). */
 export type Project = {
   slug: string;
   title: string;
   /** Ko je sproveo projekat. */
   team: string;
   /** Redni broj konkursa na kom je projekat podržan. */
-  competition: 1 | 2;
+  competition: number;
   place: string;
   area: string;
-  /** Ime fotografije u public/projekti/ (bez ekstenzije, .jpg), ili null ako je nema. */
-  image: string | null;
+  photo: ProjectPhoto | null;
   summary: string;
-  body: string[];
+  /** Priča o projektu (Lexical rich text). Za običan tekst: `projectText()`. */
+  body: SerializedEditorState;
   link?: { label: string; href: string };
   /**
    * Gde je projekat na mapi (WGS84). Samo za projekte vezane za jedno mesto;
-   * projekti za ceo grad nemaju tačku. Za Šumarice i Bubanj su koordinate orijentira
-   * (spomen-park, jezero Bubanj) – zameniti tačnom adresom kad se zna.
+   * projekti za ceo grad nemaju tačku.
    */
   position?: { lat: number; lng: number };
 };
+
+/** Projekat bez priče: za kartice i klijentske komponente (manje podataka u pregledaču). */
+export type ProjectSummary = Omit<Project, "body">;

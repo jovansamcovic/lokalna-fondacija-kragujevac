@@ -213,7 +213,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             <h2 id="fl-dosad" className="fl-h2">
               <span className="fl-big">{ideas}</span>
               <br />
-              {t("rounds.title")}
+              {t("rounds.title", { count: projects.length })}
             </h2>
             <div className="fl-rounds">
               {closed.map((round, ri) => {

@@ -6,5 +6,6 @@ import { routing } from "./src/i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+  // /admin i /api su Payload; ne idu kroz izbor pisma.
+  matcher: ["/((?!api|admin|_next|_vercel|.*\\..*).*)"],
 };

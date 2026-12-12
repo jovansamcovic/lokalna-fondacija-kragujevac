@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
@@ -20,6 +21,11 @@ const OLD_ROUTES: [string, string][] = [
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  images: {
+    // Fotografije projekata: Vercel Blob u produkciji, Payload API (/api/media/file/…) lokalno.
+    remotePatterns: [new URL("https://*.public.blob.vercel-storage.com/**")],
+    localPatterns: [{ pathname: "/api/media/file/**" }, { pathname: "/**", search: "" }],
+  },
   async redirects() {
     return OLD_ROUTES.flatMap(([source, destination]) => [
       { source, destination, permanent: true },
@@ -28,4 +34,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false });
