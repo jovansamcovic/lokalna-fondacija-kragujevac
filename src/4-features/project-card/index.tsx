@@ -1,12 +1,12 @@
 import Image from "next/image";
 
 import { Link } from "@/src/i18n/navigation";
-import type { Project } from "@/src/5-entities/project";
+import type { ProjectSummary } from "@/src/5-entities/project";
 
 const COLORS = ["bg-peri", "bg-orange", "bg-leaf", "bg-sun"];
 
 type Props = {
-  project: Project;
+  project: ProjectSummary;
   index: number;
   photo: string | null;
   competitionLabel: string;

@@ -5,7 +5,7 @@ export type StoryProject = {
   place: string;
   area: string;
   summary: string;
-  competition: 1 | 2;
+  competition: number;
   /** Redni broj projekta (01–15), isti kao na polaroidima. */
   number: string;
   /** Boja polaroida kad nema fotografije. */

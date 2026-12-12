@@ -9,16 +9,29 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "assets": "node scripts/fetch-assets.mjs"
+    "assets": "node scripts/fetch-assets.mjs",
+    "ci": "payload migrate && npm run build",
+    "seed": "payload run cms/seed/seed.ts",
+    "payload": "payload",
+    "generate": "payload generate:types && payload generate:importmap"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "^3.96.0",
+    "@payloadcms/next": "^3.96.0",
+    "@payloadcms/richtext-lexical": "^3.96.0",
+    "@payloadcms/storage-vercel-blob": "^3.96.0",
+    "@payloadcms/translations": "^3.96.0",
+    "@payloadcms/ui": "^3.96.0",
+    "graphql": "^16.15.0",
     "maplibre-gl": "6.21.0",
-    "next": "^16.2.4",
+    "next": "^16.5.1",
     "next-intl": "^4.11.0",
+    "payload": "^3.96.0",
     "qrcode": "^1.5.4",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "server-only": "^0.0.1"
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.2",
@@ -27,8 +40,10 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.2.1",
+    "eslint-config-next": "^16.5.1",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }

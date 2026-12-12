@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RichText } from "@payloadcms/richtext-lexical/react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -6,8 +7,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/src/i18n/navigation";
 import { localizedPath, routing } from "@/src/i18n/routing";
 import { ProjectCard } from "@/src/4-features/project-card";
-import { getProject, PROJECTS } from "@/src/5-entities/project";
-import { projectPhoto } from "@/src/5-entities/project/lib/photo";
+import { projectParagraphs } from "@/src/5-entities/project";
+import { getProject, getProjects, summarize } from "@/src/5-entities/project/api/projects";
 import { ORG, SITE_URL } from "@/src/6-shared/config";
 import { breadcrumbJsonLd, pageMetadata } from "@/src/6-shared/lib/seo";
 import { inScript } from "@/src/6-shared/lib/translit";
@@ -16,15 +17,17 @@ import { JsonLd } from "@/src/6-shared/ui/json-ld";
 
 type PageProps = { params: Promise<{ locale: string; slug: string }> };
 
-export function generateStaticParams() {
-  return routing.locales.flatMap((locale) => PROJECTS.map((project) => ({ locale, slug: project.slug })));
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return routing.locales.flatMap((locale) => projects.map((project) => ({ locale, slug: project.slug })));
 }
 
-export const dynamicParams = false;
+// Projekat dodat posle builda se izgradi pri prvoj poseti (nepostojeći slug vraća 404).
+export const dynamicParams = true;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const found = getProject(slug);
+  const found = await getProject(slug);
   if (!found) return {};
   const project = inScript(locale, found);
   const city = inScript(locale, "Крагујевац");
@@ -32,8 +35,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     locale,
     path: `/projekti/${slug}/`,
     title: `${project.title} — ${project.place === city ? city : `${project.place}, ${city}`}`,
-    description: `${project.summary} ${project.body[0]}`.slice(0, 160),
-    image: projectPhoto(project.image) ?? undefined,
+    description: `${project.summary} ${projectParagraphs(project.body)[0] ?? ""}`.trim().slice(0, 160),
+    image: project.photo?.url ?? undefined,
     type: "article",
   });
 }
@@ -41,15 +44,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function Page({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const found = getProject(slug);
+  const found = await getProject(slug);
   if (!found) notFound();
 
   const t = await getTranslations("Projekti");
   const common = await getTranslations("Common");
-  const all = inScript(locale, PROJECTS);
+  const all = inScript(locale, await getProjects());
   const index = all.findIndex((item) => item.slug === slug);
   const project = all[index];
-  const photo = projectPhoto(project.image);
+  const photo = project.photo?.url ?? null;
+  const absolutePhoto = photo && (photo.startsWith("http") ? photo : `${SITE_URL}${photo}`);
   const others = all.filter((item) => item.slug !== slug && item.competition === project.competition).slice(0, 4);
 
   const articleJsonLd = {
@@ -57,9 +61,9 @@ export default async function Page({ params }: PageProps) {
     "@type": "Article",
     headline: project.title,
     description: project.summary,
-    articleBody: project.body.join("\n\n"),
+    articleBody: projectParagraphs(project.body).join("\n\n"),
     inLanguage: locale,
-    image: photo ? `${SITE_URL}${photo}` : `${SITE_URL}/og-image.png`,
+    image: absolutePhoto ?? `${SITE_URL}/og-image.png`,
     mainEntityOfPage: `${SITE_URL}${localizedPath(locale, `/projekti/${slug}/`)}`,
     author: { "@type": "Organization", name: ORG.name },
     publisher: { "@id": `${SITE_URL}/#organizacija` },
@@ -89,7 +93,7 @@ export default async function Page({ params }: PageProps) {
                 className={`relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px] ${["bg-peri", "bg-orange", "bg-leaf", "bg-sun"][index % 4]}`}
               >
                 {photo ? (
-                  <Image src={photo} alt={project.title} fill priority sizes="(min-width: 1024px) 540px, 92vw" className="object-cover" />
+                  <Image src={photo} alt={project.photo?.alt || project.title} fill preload sizes="(min-width: 1024px) 540px, 92vw" className="object-cover" />
                 ) : (
                   <span className="ui-num text-[clamp(96px,14vw,150px)]" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
@@ -120,9 +124,7 @@ export default async function Page({ params }: PageProps) {
               </dl>
 
               <div className="ui-text mt-10 max-w-[640px] text-indigo-700">
-                {project.body.map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-                ))}
+                <RichText data={project.body} disableContainer />
                 {project.link && (
                   <p>
                     <a href={project.link.href} target="_blank" rel="noopener" className="font-bold text-indigo">
@@ -151,9 +153,9 @@ export default async function Page({ params }: PageProps) {
                 return (
                   <ProjectCard
                     key={other.slug}
-                    project={other}
+                    project={summarize(other)}
                     index={otherIndex}
-                    photo={projectPhoto(other.image)}
+                    photo={other.photo?.url ?? null}
                     competitionLabel={common("competition", { number: other.competition })}
                   />
                 );

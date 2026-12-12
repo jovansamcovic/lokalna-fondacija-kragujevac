@@ -42,3 +42,7 @@ next-env.d.ts
 
 # MapLibre worker (kopira ga scripts/copy-maplibre-worker.mjs)
 /public/maplibre-gl-worker.mjs
+
+# Payload: lokalne fotografije (u produkciji su na Vercel Blob-u)
+/media
+!.env.example

@@ -1,11 +1,25 @@
-import type { Project } from "./types";
+/** Projekti sa starog sajta, kako su bili u kodu pre Payload-a. Koristi ih samo `npm run seed`. */
+export type SeedProject = {
+  slug: string;
+  title: string;
+  team: string;
+  competition: number;
+  place: string;
+  area: string;
+  /** Ime fotografije u public/projekti/ (bez ekstenzije), ili null. */
+  image: string | null;
+  summary: string;
+  body: string[];
+  link?: { label: string; href: string };
+  position?: { lat: number; lng: number };
+};
 
 /**
  * Podržani projekti, po konkursima. Tekst je preuzet sa lfkg.rs/news i skraćen.
  * Fotografije: `npm run assets` ih preuzima sa starog sajta u public/projekti/.
  * Dok fotografija ne postoji, kartica prikazuje boju i broj projekta.
  */
-export const PROJECTS: Project[] = [
+export const SEED_PROJECTS: SeedProject[] = [
   // ——— 1. конкурс (2025) ———
   {
     slug: "pomeri-me",
@@ -224,7 +238,3 @@ export const PROJECTS: Project[] = [
     ],
   },
 ];
-
-export function getProject(slug: string): Project | undefined {
-  return PROJECTS.find((project) => project.slug === slug);
-}

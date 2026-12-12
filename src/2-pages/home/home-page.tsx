@@ -3,8 +3,7 @@ import { getLocale } from "next-intl/server";
 import { HomeStory, type StoryProject, type StoryRound } from "@/src/3-widgets/home-story";
 import { ARCHIVE, CURRENT_COMPETITION } from "@/src/5-entities/competition";
 import { FRIENDS } from "@/src/5-entities/friend";
-import { PROJECTS } from "@/src/5-entities/project";
-import { projectPhoto } from "@/src/5-entities/project/lib/photo";
+import { getProjects } from "@/src/5-entities/project/api/projects";
 import { inScript } from "@/src/6-shared/lib/translit";
 
 /** Iste boje kao polaroidi bez fotografije (project-card). */
@@ -16,7 +15,7 @@ const COLORS = ["bg-peri", "bg-orange", "bg-leaf", "bg-sun"];
  */
 export async function HomePage() {
   const locale = await getLocale();
-  const list = inScript(locale, PROJECTS);
+  const list = inScript(locale, await getProjects());
 
   const projects: StoryProject[] = list.map((project, index) => ({
     slug: project.slug,
@@ -27,7 +26,7 @@ export async function HomePage() {
     competition: project.competition,
     number: String(index + 1).padStart(2, "0"),
     color: COLORS[index % COLORS.length],
-    photo: projectPhoto(project.image),
+    photo: project.photo?.url ?? null,
     position: project.position,
   }));
 

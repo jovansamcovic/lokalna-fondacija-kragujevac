@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Kopija MapLibre workera (generiše je scripts/copy-maplibre-worker.mjs)
     "public/maplibre-gl-worker.mjs",
+    // Generiše Payload (migracije, tipovi, import mapa admina)
+    "cms/migrations/**",
+    "cms/payload-types.ts",
+    "app/(payload)/admin/importMap.js",
   ]),
 ]);
 
