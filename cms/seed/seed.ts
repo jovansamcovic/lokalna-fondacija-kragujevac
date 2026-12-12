@@ -1,7 +1,7 @@
 /**
  * Jednom, posle povezivanja baze: prebacuje projekte koji su bili u kodu u Payload.
- * Pokretanje: `npm run seed`. Projekti koji već postoje (isti slug) se preskaču,
- * pa je skriptu bezbedno pokrenuti ponovo.
+ * Pokretanje: `npm run seed`. Projekti koji već postoje (isti slug) se ne menjaju, osim što
+ * dobiju fotografiju ako je nemaju. Skriptu je zato bezbedno pokrenuti ponovo.
  *
  * Fotografije: uzima ih iz public/projekti/ ako postoje (posle `npm run assets` sa starim
  * kodom), a inače pokušava da ih preuzme sa starog sajta (OLD_SITE_URL, podrazumevano lfkg.rs).
@@ -61,31 +61,47 @@ async function findPhoto(image: string): Promise<string | null> {
   }
 }
 
-async function seedProject(payload: Awaited<ReturnType<typeof getPayload>>, project: SeedProject) {
+type Payload = Awaited<ReturnType<typeof getPayload>>;
+
+async function uploadPhoto(payload: Payload, project: SeedProject): Promise<number | undefined> {
+  if (!project.image) return undefined;
+  const filePath = await findPhoto(project.image);
+  if (!filePath) return undefined;
+  const media = await payload.create({
+    collection: "media",
+    data: { alt: project.title },
+    filePath,
+    context: { skipRevalidate: true },
+  });
+  return media.id;
+}
+
+async function seedProject(payload: Payload, project: SeedProject) {
   const existing = await payload.find({
     collection: "projects",
     where: { slug: { equals: project.slug } },
     limit: 1,
+    depth: 0,
     draft: true,
   });
-  if (existing.totalDocs > 0) {
-    console.log(`✓ postoji   ${project.slug}`);
+  const doc = existing.docs[0];
+  if (doc) {
+    if (doc.photo || !project.image) {
+      console.log(`✓ postoji   ${project.slug}`);
+      return;
+    }
+    // Ranije uneto bez fotografije: dodaj je, ostalo (i izmene urednika) ne diraj.
+    const photo = await uploadPhoto(payload, project);
+    if (photo) {
+      await payload.update({ collection: "projects", id: doc.id, data: { photo }, context: { skipRevalidate: true } });
+      console.log(`🖼  slika     ${project.slug}`);
+    } else {
+      console.log(`✓ postoji   ${project.slug} (bez fotografije)`);
+    }
     return;
   }
 
-  let photo: number | undefined;
-  if (project.image) {
-    const filePath = await findPhoto(project.image);
-    if (filePath) {
-      const media = await payload.create({
-        collection: "media",
-        data: { alt: project.title },
-        filePath,
-        context: { skipRevalidate: true },
-      });
-      photo = media.id;
-    }
-  }
+  const photo = await uploadPhoto(payload, project);
 
   await payload.create({
     collection: "projects",
