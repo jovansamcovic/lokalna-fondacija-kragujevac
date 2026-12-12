@@ -18,7 +18,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * Payload CMS: admin na /admin, API na /api, u istoj Next aplikaciji.
- * Baza: Postgres (Neon). Fotografije: Vercel Blob kad postoji BLOB_READ_WRITE_TOKEN,
+ * Baza: Postgres (Neon), adresa iz DATABASE_URL (pravi je Neon integracija na Vercelu). Fotografije: Vercel Blob kad postoji BLOB_READ_WRITE_TOKEN,
  * inače lokalni folder media/ (samo za razvoj).
  */
 export default buildConfig({
@@ -33,7 +33,7 @@ export default buildConfig({
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET ?? "",
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI ?? "" },
+    pool: { connectionString: process.env.DATABASE_URL || process.env.DATABASE_URI || "" },
     migrationDir: path.resolve(dirname, "cms/migrations"),
   }),
   i18n: {

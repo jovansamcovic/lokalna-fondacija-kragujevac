@@ -16,7 +16,7 @@ Sajt Lokalne fondacije Kragujevac.
 
 ```bash
 npm install
-cp .env.example .env   # upisati DATABASE_URI i PAYLOAD_SECRET
+cp .env.example .env   # upisati DATABASE_URL i PAYLOAD_SECRET
 npm run payload migrate  # napravi tabele u bazi
 npm run seed           # jednom: 15 postojećih projekata (sa fotografijama sa starog lfkg.rs) u bazu
 npm run assets         # jednom: konkursna dokumenta sa starog lfkg.rs
@@ -39,11 +39,11 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 
 ### Postavljanje na Vercel (jednom)
 
-1. **Neon**: napraviti besplatan projekat (region Frankfurt), kopirati *pooled* connection string.
+1. **Neon**: Vercel → Storage → Neon (integracija). Ona sama doda `DATABASE_URL` sa `sslmode=require`.
 2. **Vercel → Storage → Blob**: napraviti store i povezati ga sa projektom (Vercel sam doda `BLOB_READ_WRITE_TOKEN`).
-3. **Vercel → Settings → Environment Variables**: `DATABASE_URI`, `PAYLOAD_SECRET` (`openssl rand -hex 32`).
+3. **Vercel → Settings → Environment Variables**: `PAYLOAD_SECRET` (`openssl rand -hex 32`).
 4. Deploy. Build komanda je `npm run ci` (`vercel.json`): prvo primeni migracije, pa gradi sajt.
-5. Lokalno, sa produkcionim `DATABASE_URI` i `BLOB_READ_WRITE_TOKEN` u `.env`: `npm run seed`.
+5. Lokalno, sa produkcionim `DATABASE_URL` i `BLOB_READ_WRITE_TOKEN` u `.env`: `npm run seed`.
 6. Otvoriti `https://lfkg.rs/admin` i napraviti prvi nalog.
 
 ## Promenljive okruženja
@@ -52,7 +52,7 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Pun URL sajta (kanonski linkovi, sitemap, deljenje). Podrazumevano `https://lfkg.rs`. |
 | `NEXT_PUBLIC_GOOGLE_VERIFICATION` | Kod za Google Search Console (meta oznaka). |
-| `DATABASE_URI` | Postgres (Neon) connection string. Obavezno, i za build. |
+| `DATABASE_URL` | Postgres (Neon) connection string, sa `sslmode=require`. Na Vercelu ga dodaje Neon integracija. Obavezno, i za build. |
 | `PAYLOAD_SECRET` | Tajni ključ za Payload (sesije urednika). Obavezno. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob za fotografije. Bez njega se fotografije čuvaju u lokalnom `media/` (samo za razvoj). |
 
