@@ -1,44 +1,68 @@
-import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 import { Link } from "@/src/i18n/navigation";
 import type { ProjectSummary } from "@/src/5-entities/project";
-
-const COLORS = ["bg-peri", "bg-orange", "bg-leaf", "bg-sun"];
+import { ArtImage } from "@/src/6-shared/ui/art-image";
 
 type Props = {
   project: ProjectSummary;
-  index: number;
-  photo: string | null;
+  /** Redni broj na sajtu („08“). */
+  number: string;
   competitionLabel: string;
+  /** Klase za kolonu u mreži (telefon i računar). */
+  className?: string;
+  /** Proporcija slike na računaru, npr. "lg:aspect-[3/2]". Na telefonu je uvek uspravna 3:4. */
+  desktopAspect: string;
+  /** `sizes` slike na računaru, prema širini kolone. */
+  desktopSizes: string;
   headingLevel?: "h2" | "h3";
 };
 
-/** Kartica projekta: fotografija (ili boja i broj), naziv i mesto. Čisto, bez dekora. */
-export function ProjectCard({ project, index, photo, competitionLabel, headingLevel = "h3" }: Props) {
+/**
+ * Kartica projekta: velika fotografija (položena na računaru, uspravna na telefonu)
+ * i ispod nje jedan diskretan red: broj, naziv, mesto i konkurs.
+ */
+export function ProjectCard({
+  project,
+  number,
+  competitionLabel,
+  className = "",
+  desktopAspect,
+  desktopSizes,
+  headingLevel = "h2",
+}: Props) {
+  const t = useTranslations("Projekti");
   const Heading = headingLevel;
-  const number = String(index + 1).padStart(2, "0");
+  const hasPhoto = Boolean(project.photo || project.photoMobile);
 
   return (
-    <Link href={`/projekti/${project.slug}`} className="group block text-indigo no-underline">
-      <span className={`relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[24px] ${COLORS[index % COLORS.length]}`}>
-        {photo ? (
-          <Image
-            src={photo}
+    <Link href={`/projekti/${project.slug}`} className={`group flex flex-col gap-2.5 text-indigo no-underline lg:gap-3.5 ${className}`}>
+      <span className={`relative block aspect-[3/4] w-full overflow-hidden bg-fog ${desktopAspect}`}>
+        {hasPhoto ? (
+          <ArtImage
+            desktop={project.photo}
+            mobile={project.photoMobile}
             alt=""
-            fill
-            sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            sizes={{ desktop: desktopSizes, mobile: "48vw" }}
+            className="transition-opacity duration-500 group-hover:opacity-90"
           />
         ) : (
-          <span className="ui-num text-[64px] text-indigo/90 transition-transform duration-500 group-hover:scale-110 sm:text-[80px]" aria-hidden="true">
-            {number}
+          <span className="absolute inset-x-0 bottom-0 p-4 font-hand text-[22px] leading-tight text-orange lg:p-8 lg:text-[30px]">
+            {t("noPhoto")}
           </span>
         )}
-        <span className="absolute bottom-3 left-3 rounded-full bg-cream px-2.5 py-1 text-[12px] font-extrabold">{competitionLabel}</span>
       </span>
-      <Heading className="m-0 mt-3.5 font-alt text-[17px] leading-tight font-extrabold sm:text-[19px]">{project.title}</Heading>
-      <span className="mt-1 block text-[13px] font-semibold text-indigo-700">
-        {project.place} · {project.area}
+      <span className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-3.5">
+        <span className="font-cond text-[11px] tracking-[0.12em] text-peri-ink uppercase lg:text-[12px]">
+          {number}
+          <span className="lg:hidden"> · {project.place}</span>
+        </span>
+        <Heading className="m-0 font-alt text-[13px] leading-snug font-semibold group-hover:underline group-hover:underline-offset-4 lg:text-[15px]">
+          {project.title}
+        </Heading>
+        <span className="hidden text-[13px] font-medium text-slate lg:ml-auto lg:block">
+          {project.place} · {competitionLabel}
+        </span>
       </span>
     </Link>
   );

@@ -70,7 +70,7 @@ export async function KonkursPage() {
             {steps.map((step, index) => (
               <li key={step.title}>
                 <span
-                  className={`ui-num grid h-16 w-16 place-items-center rounded-full bg-cream text-[30px] shadow-[inset_0_0_0_2.5px_currentColor] ${STEP_COLORS[index % STEP_COLORS.length]}`}
+                  className={`ui-num grid h-16 w-16 place-items-center rounded-[2px] bg-cream text-[30px] shadow-[inset_0_0_0_2.5px_currentColor] ${STEP_COLORS[index % STEP_COLORS.length]}`}
                 >
                   0{index + 1}
                 </span>
@@ -88,7 +88,7 @@ export async function KonkursPage() {
           <div>
             <h2 className="ui-h2">{t("docsTitle")}</h2>
             <p className="ui-lead">{t("docsHand")}</p>
-            <div className="mt-10 rounded-[28px] bg-peri p-7 sm:p-8">
+            <div className="mt-10 rounded-[2px] bg-peri p-7 sm:p-8">
               <p className="ui-kicker text-indigo">{t("info.title")}</p>
               <p className="m-0 text-[17px] leading-[1.55] font-semibold">
                 {t("info.text", { date: inScript(locale, CURRENT_COMPETITION.infoSession) })}
@@ -110,7 +110,7 @@ export async function KonkursPage() {
                     <span className="block text-[12px] font-extrabold tracking-[0.12em] text-peri-ink">DOCX</span>
                     <span className="mt-1 block font-alt text-[18px] leading-tight font-extrabold">{doc.label}</span>
                   </span>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fog" aria-hidden="true">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[2px] bg-fog" aria-hidden="true">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                       <path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" />
                     </svg>
@@ -128,12 +128,12 @@ export async function KonkursPage() {
           <h2 className="ui-h2">{t("faqTitle")}</h2>
           <div className="flex flex-col gap-2.5">
             {faq.map((item, index) => (
-              <details key={item.q} open={index === 0} className="rounded-[22px] bg-cream">
+              <details key={item.q} open={index === 0} className="rounded-[2px] bg-cream">
                 <summary className="flex min-h-11 items-center justify-between gap-5 px-6 py-5 text-[18px] font-bold">
                   {item.q}
                   <span
                     aria-hidden="true"
-                    className="faq-sign grid h-8 w-8 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.25)] text-[20px] transition-transform"
+                    className="faq-sign grid h-8 w-8 shrink-0 place-items-center text-[24px] transition-transform"
                   >
                     +
                   </span>
@@ -158,7 +158,7 @@ export async function KonkursPage() {
             {ARCHIVE.map((item, index) => (
               <div key={item.number} className="ui-card flex items-center gap-6">
                 <span
-                  className={`ui-num grid h-24 w-24 shrink-0 place-items-center rounded-full text-[48px] ${index === 0 ? "bg-leaf" : "bg-orange"}`}
+                  className={`ui-num grid h-24 w-24 shrink-0 place-items-center rounded-[2px] text-[48px] ${index === 0 ? "bg-leaf" : "bg-orange"}`}
                 >
                   {item.supported}
                 </span>

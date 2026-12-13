@@ -13,7 +13,7 @@ type Variant = keyof typeof VARIANTS;
 
 export const buttonClass = (variant: Variant = "dark", extra = "") =>
   [
-    "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-[16px] font-extrabold no-underline transition-[background-color,color,transform] hover:-translate-y-0.5",
+    "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[2px] px-6 text-[16px] font-extrabold no-underline transition-[background-color,color,transform] hover:-translate-y-0.5",
     VARIANTS[variant],
     extra,
   ].join(" ");

@@ -32,7 +32,7 @@ export async function ONamaPage() {
               height={926}
               priority
               sizes="(min-width: 1024px) 380px, 90vw"
-              className="h-auto w-full rounded-[28px]"
+              className="h-auto w-full rounded-none"
             />
             <figcaption className="mt-3 text-center text-[13px] font-semibold text-indigo-700">
               {inScript(locale, "Илустрација: Сара Елзик")}
@@ -58,7 +58,7 @@ export async function ONamaPage() {
               {values.map((value, index) => (
                 <li
                   key={value}
-                  className={`rounded-full px-4 py-2 text-[15px] font-bold ${["bg-sun", "bg-leaf", "bg-peri"][index % 3]}`}
+                  className={`rounded-[2px] px-4 py-2 text-[15px] font-bold ${["bg-sun", "bg-leaf", "bg-peri"][index % 3]}`}
                 >
                   {value}
                 </li>
@@ -112,7 +112,7 @@ export async function ONamaPage() {
       {/* POZIV */}
       <section className="ui-sec">
         <div className="ui-wrap">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[32px] bg-sun p-8 sm:p-12">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2px] bg-sun p-8 sm:p-12">
             <h2 className="ui-h2 max-w-[620px]">{t("cta")}</h2>
             <div className="flex flex-wrap gap-3">
               <ButtonLink href="/podrzi">{inScript(locale, "Донирај")} →</ButtonLink>

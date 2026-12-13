@@ -48,14 +48,14 @@ export function ProjectSheet({ project, onClose }: Props) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="projekat-naslov"
-          className="st-sheet-box relative mt-auto max-h-[88svh] w-full overflow-y-auto rounded-t-[28px] bg-cream sm:mt-0 sm:max-w-[460px] sm:rounded-[28px]"
+          className="st-sheet-box relative mt-auto max-h-[88svh] w-full overflow-y-auto rounded-[2px] bg-cream sm:mt-0 sm:max-w-[460px] sm:rounded-[2px]"
         >
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="absolute top-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-cream text-[26px] leading-none shadow-[0_4px_14px_rgba(36,22,110,0.25)]"
+            className="absolute top-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-[2px] bg-cream text-[26px] leading-none shadow-[0_4px_14px_rgba(36,22,110,0.25)]"
           >
             ×
           </button>

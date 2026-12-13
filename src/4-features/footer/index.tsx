@@ -33,6 +33,7 @@ export async function Footer() {
                 <ul className="m-0 flex list-none flex-col gap-2 p-0 font-bold">
                   <li><Link href="/konkurs">{nav("nav.konkurs")}</Link></li>
                   <li><Link href="/projekti">{nav("nav.projekti")}</Link></li>
+                  <li><Link href="/mapa">{nav("nav.mapa")}</Link></li>
                   <li><Link href="/o-nama">{nav("nav.oNama")}</Link></li>
                   <li><Link href="/podrzi">{nav("cta")}</Link></li>
                 </ul>

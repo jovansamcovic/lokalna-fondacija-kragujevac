@@ -95,7 +95,7 @@ export function DonationWidget() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr]">
       {/* Izbor */}
       <div className="ui-card">
-        <div role="group" aria-label={t("frequency")} className="inline-flex rounded-full bg-fog p-1">
+        <div role="group" aria-label={t("frequency")} className="inline-flex rounded-[2px] bg-fog p-1">
           {[false, true].map((isMonthly) => (
             <button
               key={String(isMonthly)}
@@ -103,7 +103,7 @@ export function DonationWidget() {
               aria-pressed={monthly === isMonthly}
               onClick={() => setMonthly(isMonthly)}
               className={[
-                "min-h-11 rounded-full px-5 text-[15px] font-bold",
+                "min-h-11 rounded-[2px] px-5 text-[15px] font-bold",
                 monthly === isMonthly ? "bg-indigo text-cream" : "text-indigo",
               ].join(" ")}
             >
@@ -127,7 +127,7 @@ export function DonationWidget() {
                     setCustom("");
                   }}
                   className={[
-                    "min-h-14 rounded-full text-[17px] font-extrabold transition-colors",
+                    "min-h-14 rounded-[2px] text-[17px] font-extrabold transition-colors",
                     active ? "bg-indigo text-cream" : "bg-fog hover:bg-[#dedbd3]",
                   ].join(" ")}
                 >
@@ -143,14 +143,14 @@ export function DonationWidget() {
               value={custom}
               onChange={(event) => setCustom(event.target.value.replace(/\D/g, "").slice(0, 7))}
               className={[
-                "min-h-14 w-full rounded-full px-3 text-center text-[17px] font-extrabold outline-none placeholder:font-semibold placeholder:text-indigo/50 focus-visible:shadow-[inset_0_0_0_2px_var(--color-indigo)]",
+                "min-h-14 w-full rounded-[2px] px-3 text-center text-[17px] font-extrabold outline-none placeholder:font-semibold placeholder:text-indigo/50 focus-visible:shadow-[inset_0_0_0_2px_var(--color-indigo)]",
                 custom ? "bg-indigo text-cream placeholder:text-cream/60" : "bg-fog",
               ].join(" ")}
             />
           </div>
         </fieldset>
 
-        {monthly && <p className="mt-5 mb-0 rounded-2xl bg-fog p-4 text-[15px] font-semibold">{t("monthlyHint")}</p>}
+        {monthly && <p className="mt-5 mb-0 rounded-[2px] bg-fog p-4 text-[15px] font-semibold">{t("monthlyHint")}</p>}
 
         <dl className="m-0 mt-7 flex flex-col divide-y divide-indigo/15 border-y border-indigo/15">
           {rows.map((row) => (
@@ -162,7 +162,7 @@ export function DonationWidget() {
                   <button
                     type="button"
                     onClick={() => copy(row.key, row.key === "account" ? PAYMENT.accountDisplay : row.value)}
-                    className="min-h-9 shrink-0 rounded-full bg-fog px-3 text-[13px] font-bold hover:bg-sun"
+                    className="min-h-9 shrink-0 rounded-[2px] bg-fog px-3 text-[13px] font-bold hover:bg-sun"
                   >
                     {copied === row.key ? t("copied") : t("copy")}
                   </button>
@@ -174,9 +174,9 @@ export function DonationWidget() {
       </div>
 
       {/* QR */}
-      <div className="relative flex flex-col items-center justify-center rounded-[28px] bg-peri p-8 text-center sm:p-10">
+      <div className="relative flex flex-col items-center justify-center rounded-[2px] bg-peri p-8 text-center sm:p-10">
         <p className="ui-kicker !mb-0 text-indigo">{t("qrTitle")}</p>
-        <div className="mt-5 rounded-[22px] bg-white p-4">
+        <div className="mt-5 rounded-[2px] bg-white p-4">
           {qr && valid ? (
             <div
               role="img"
@@ -194,7 +194,7 @@ export function DonationWidget() {
         <p className="mt-3 mb-0 max-w-[320px] text-[15px] font-semibold">{t("qrHint")}</p>
         {qr && valid && (
           <div className="mt-5 flex flex-col items-center gap-3">
-            <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-indigo px-6 text-[15px] font-extrabold text-cream transition-transform hover:-translate-y-0.5">
+            <button type="button" onClick={share} className="inline-flex min-h-12 items-center gap-2.5 rounded-[2px] bg-indigo px-6 text-[15px] font-extrabold text-cream transition-transform hover:-translate-y-0.5">
               <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {canShare ? (
                   <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />

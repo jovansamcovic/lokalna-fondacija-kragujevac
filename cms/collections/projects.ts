@@ -52,11 +52,40 @@ export const Projects: CollectionConfig = {
       admin: { description: "Jedna rečenica. Ide na kartice, mapu i u opis za Google (do 200 znakova)." },
     },
     {
-      name: "photo",
-      label: "Fotografija",
+      type: "row",
+      fields: [
+        {
+          name: "photo",
+          label: "Naslovna — desktop (položena)",
+          type: "upload",
+          relationTo: "media",
+          admin: {
+            width: "50%",
+            description: "Položena fotografija (npr. 3:2). Lista projekata i vrh stranice projekta na računaru.",
+          },
+        },
+        {
+          name: "photoMobile",
+          label: "Naslovna — mobilni (uspravna)",
+          type: "upload",
+          relationTo: "media",
+          admin: {
+            width: "50%",
+            description: "Uspravna fotografija (npr. 3:4). Na telefonu. Ako je nema, koristi se desktop naslovna.",
+          },
+        },
+      ],
+    },
+    {
+      name: "gallery",
+      label: "Galerija",
       type: "upload",
       relationTo: "media",
-      admin: { description: "Bez fotografije kartica prikazuje boju i redni broj projekta." },
+      hasMany: true,
+      admin: {
+        description:
+          "Fotografije na dnu stranice projekta. Mešaj uspravne i položene: raspoređuju se kao u časopisu. Klik otvara slajder preko celog ekrana.",
+      },
     },
     {
       name: "body",
@@ -137,7 +166,7 @@ export const Projects: CollectionConfig = {
       name: "coordinates",
       label: "Tačka na mapi",
       type: "text",
-      virtual: true,
+      // Čuva se kako je nalepljeno (virtuelno polje Payload prikazuje zaključano, pa ne može da se kuca).
       admin: {
         position: "sidebar",
         placeholder: "44.0128, 20.9114",
@@ -153,9 +182,10 @@ export const Projects: CollectionConfig = {
         return true;
       },
       hooks: {
-        // Prikaz: postojeća tačka kao "44.0128, 20.9114".
+        // Prikaz: tačka uneta pre ovog polja (seed) kao "44.0128, 20.9114".
         afterRead: [
-          ({ siblingData }) => {
+          ({ value, siblingData }) => {
+            if (typeof value === "string" && value.trim()) return value;
             const position = siblingData?.position as { lat?: number | null; lng?: number | null } | undefined;
             return typeof position?.lat === "number" && typeof position?.lng === "number"
               ? `${position.lat}, ${position.lng}`

@@ -32,7 +32,8 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 ## Sadržaj (Payload CMS)
 
 - **Admin**: `/admin`. Prvi nalog se pravi pri prvom otvaranju; ostale urednike dodaje se u *Urednici*.
-- **Projekti** (`cms/collections/projects.ts`): naziv, ukratko, fotografija, priča (rich text), tim, oblast, konkurs, mesto, tačka na mapi, link. Projekat se piše **ćirilicom**; latinica se pravi sama.
+- **Projekti** (`cms/collections/projects.ts`): naziv, ukratko, **dve naslovne** (desktop položena, mobilni uspravna), **galerija** (uspravne i položene izmešano), priča (rich text), tim, oblast, konkurs, mesto, tačka na mapi (lepi se iz Google mapa), link. Projekat se piše **ćirilicom**; latinica se pravi sama.
+- **Šema baze** se menja samo migracijama (`push: false`), i kad se seed pokreće lokalno nad produkcionom bazom.
 - **Nacrt / Objavljivanje**: sajt prikazuje samo objavljene projekte. Posle objave (ili brisanja) stranice se ponovo grade za nekoliko sekundi (`cms/hooks/revalidate.ts`), bez novog deploy-a. Novi projekat odmah dobija svoju stranicu, broji se na početnoj, na stranici Projekti i na Podrži, a filter dobija dugme za novi konkurs.
 - **Fotografije** idu iz pregledača direktno u Vercel Blob (i one veće od 4,5 MB, sa telefona). Original se čuva kakav jeste; posetioci dobijaju smanjenu sliku preko `next/image`.
 - **Promena šeme** (nova polja): izmeniti kolekciju, pa `npm run payload migrate:create ime-izmene` i `npm run generate` (tipovi i import mapa admina). Migracije se na Vercelu primenjuju same pri build-u (`npm run ci`, vidi `vercel.json`).
@@ -42,7 +43,7 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 1. **Neon**: Vercel → Storage → Neon (integracija). Ona sama doda `DATABASE_URL` sa `sslmode=require`.
 2. **Vercel → Storage → Blob**: napraviti store i povezati ga sa projektom (Vercel sam doda `BLOB_READ_WRITE_TOKEN`).
 3. **Vercel → Settings → Environment Variables**: `PAYLOAD_SECRET` (`openssl rand -hex 32`).
-4. Deploy. Build komanda je `npm run ci` (`vercel.json`): prvo primeni migracije, pa gradi sajt.
+4. Deploy. Build komanda je `npm run ci` (`vercel.json`): ukloni oznaku starog razvojnog režima ako postoji (`cms/scripts/clear-dev-push.ts`), primeni migracije, pa gradi sajt.
 5. Lokalno, sa produkcionim `DATABASE_URL` i `BLOB_READ_WRITE_TOKEN` u `.env`: `npm run seed`.
 6. Otvoriti `https://lfkg.rs/admin` i napraviti prvi nalog.
 
@@ -62,7 +63,9 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 | --- | --- |
 | `/` | Čist tok bez skrolovanja, sedam koraka (ceo korak je uvek na ekranu): početak sa spomenikom „Prekinuti let” → ti doniraš → udvostručeno → ideje na mapi grada (OpenFreeMap) → dosad (zrna po konkursima, 16. otvoreno) → tvoj red → kontakt. Kroz korake vodi diskretna linija tačaka na dnu, dugme u koraku, točkić, tastatura i prevlačenje prstom. Footer naslovne je poslednji korak; prijatelji fondacije su samo tamo i u footeru ostalih stranica. |
 | `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
-| `/projekti/` | Zid polaroida sa svim objavljenim projektima (iz Payload-a), filter po konkursu |
+| `/projekti/` | Velike fotografije svih objavljenih projekata (položene na računaru, uspravne na telefonu), filter po konkursu |
+| `/projekti/[slug]/` | Bez headera: naslovna od ivice do ivice, priča, galerija kao u časopisu sa slajderom preko celog ekrana |
+| `/mapa/` | Mapa svih projekata preko celog ekrana, filter po konkursu, kartica projekta na klik |
 | `/projekti/[slug]/` | Priča o projektu (posebna stranica za svaki projekat, dobra za pretragu) |
 | `/o-nama/` | Misija, vizija, vrednosti, oblasti, „Naš put“ |
 | `/podrzi/` | Donacija: izbor iznosa → IPS QR kod, podaci za uplatu, gde ide novac, događaji, firme |

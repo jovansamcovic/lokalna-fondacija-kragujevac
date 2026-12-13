@@ -15,6 +15,7 @@ import { ProjectSheet } from "./ui/project-sheet";
 import { ProjectsMap } from "./ui/projects-map";
 
 export type { StoryFriend, StoryProject, StoryRound } from "./model/types";
+export { ProjectsMap } from "./ui/projects-map";
 
 type Props = {
   projects: StoryProject[];

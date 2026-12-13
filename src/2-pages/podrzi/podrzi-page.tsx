@@ -75,7 +75,7 @@ export async function PodrziPage() {
           <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
             {events.map((event, index) => (
               <article key={event.title} className="ui-card flex flex-col">
-                <span className={`self-start rounded-full px-3.5 py-1.5 text-[13px] font-extrabold ${EVENT_COLORS[index % EVENT_COLORS.length]}`}>
+                <span className={`self-start rounded-[2px] px-3.5 py-1.5 text-[13px] font-extrabold ${EVENT_COLORS[index % EVENT_COLORS.length]}`}>
                   {event.kicker}
                 </span>
                 <h3 className="ui-h3 mt-5">{event.title}</h3>
@@ -94,7 +94,7 @@ export async function PodrziPage() {
       {/* KOMPANIJE */}
       <section className="pb-[clamp(56px,9vw,112px)]">
         <div className="ui-wrap">
-          <div className="flex flex-wrap items-center justify-between gap-8 rounded-[32px] bg-indigo p-8 text-cream sm:p-12">
+          <div className="flex flex-wrap items-center justify-between gap-8 rounded-[2px] bg-indigo p-8 text-cream sm:p-12">
             <div className="max-w-[620px]">
               <h2 className="ui-h2">{t("companiesTitle")}</h2>
               <p className="mt-4 mb-0 text-[18px] leading-[1.6] text-cream/80">{t("companiesText")}</p>
