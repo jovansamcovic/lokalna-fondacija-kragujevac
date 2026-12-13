@@ -21,12 +21,22 @@ async function exists(url: string) {
   }
 }
 
-async function download(filename: string) {
-  const response = await fetch(`${OLD}/assets/pictures-news/${encodeURIComponent(filename)}`, {
+async function fetchImage(name: string) {
+  const response = await fetch(`${OLD}/assets/pictures-news/${encodeURIComponent(name)}`, {
     signal: AbortSignal.timeout(20_000),
   });
   const type = response.headers.get("content-type") ?? "";
   if (!response.ok || !type.startsWith("image/")) throw new Error(response.ok ? "nije slika" : String(response.status));
+  return response;
+}
+
+async function download(filename: string) {
+  // Payload duplikat imena preimenuje u „ime-1.jpg“, „ime-2.jpg“…; na starom sajtu je original „ime.jpg“.
+  const original = filename.replace(/-\d+(\.[a-z0-9]+)$/i, "$1");
+  const response = await fetchImage(filename).catch((error) => {
+    if (original === filename) throw error;
+    return fetchImage(original);
+  });
   // Isto ime kao u bazi: Payload ime fajla uzima iz putanje.
   const file = path.join(await fs.mkdtemp(path.join(os.tmpdir(), "popravka-")), filename);
   await fs.writeFile(file, Buffer.from(await response.arrayBuffer()));
