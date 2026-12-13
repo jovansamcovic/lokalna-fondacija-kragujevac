@@ -9,28 +9,17 @@ import type { ProjectSummary } from "@/src/5-entities/project";
 type Item = { project: ProjectSummary; index: number };
 
 /**
- * Raspored na računaru (12 kolona), ponavlja se na svakih 7 projekata:
- * 7+5 · cela širina · 5+7 · 6+6. Klase su pune (ne sklapaju se), da ih Tailwind nađe.
+ * Svi projekti, po konkursima (najnoviji prvi). Pravilna mreža: 3 kolone na računaru, 2 na
+ * tabletu, jedan ispod drugog na telefonu; sve kartice iste veličine, u okviru.
  */
-const PATTERN = [
-  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw" },
-  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw" },
-  { col: "lg:col-span-12", aspect: "lg:aspect-[21/9]", sizes: "96vw" },
-  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw" },
-  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw" },
-  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw" },
-  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw" },
-] as const;
-
-/** Svi projekti sa filterom po konkursu: velike fotografije, diskretni natpisi. */
 export function ProjectWall({ items }: { items: Item[] }) {
   const t = useTranslations("Projekti");
   const common = useTranslations("Common");
   const [filter, setFilter] = useState(0);
 
-  const visible = items.filter((item) => filter === 0 || item.project.competition === filter);
   // Dugme za svaki konkurs koji ima bar jedan projekat; novi konkurs se pojavi sam.
-  const competitions = [...new Set(items.map((i) => i.project.competition))].sort((a, b) => a - b);
+  // Najnoviji konkurs prvi, i u filteru i u listi.
+  const competitions = [...new Set(items.map((i) => i.project.competition))].sort((a, b) => b - a);
   const options = [{ value: 0, label: t("all") }, ...competitions.map((number) => ({ value: number, label: common("competition", { number }) }))];
 
   return (
@@ -63,23 +52,32 @@ export function ProjectWall({ items }: { items: Item[] }) {
         )}
       </div>
 
-      <ul className="m-0 grid list-none grid-cols-2 items-start gap-x-2.5 gap-y-7 p-0 lg:grid-cols-12 lg:items-end lg:gap-x-4 lg:gap-y-14">
-        {visible.map((item, position) => {
-          // Poslednji projekat bez para zadržava svoju širinu (ne razvlači se preko celog ekrana).
-          const slot = PATTERN[position % PATTERN.length];
-          return (
-            <li key={item.project.slug} className={`${slot.col} ${position % 2 === 1 ? "mt-12 lg:mt-0" : ""}`}>
-              <ProjectCard
-                project={item.project}
-                number={String(item.index + 1).padStart(2, "0")}
-                competitionLabel={common("competition", { number: item.project.competition })}
-                desktopAspect={slot.aspect}
-                desktopSizes={slot.sizes}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <div className="flex flex-col gap-16 pb-6 lg:gap-24">
+        {competitions
+          .filter((number) => filter === 0 || filter === number)
+          .map((number) => {
+            const group = items.filter((item) => item.project.competition === number);
+            return (
+              <section key={number} aria-labelledby={`konkurs-${number}`}>
+                <div className="mb-8 flex items-baseline gap-4 border-t border-indigo/15 pt-6 lg:mb-10 lg:pt-7">
+                  <h2 id={`konkurs-${number}`} className="m-0 font-alt text-[20px] leading-tight font-extrabold lg:text-[24px]">
+                    {common("competition", { number })}
+                  </h2>
+                  <span className="font-cond text-[11px] tracking-[0.14em] text-peri-ink uppercase lg:text-[12px]">
+                    {t("count", { count: group.length })}
+                  </span>
+                </div>
+                <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
+                  {group.map((item) => (
+                    <li key={item.project.slug}>
+                      <ProjectCard project={item.project} number={String(item.index + 1).padStart(2, "0")} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+      </div>
     </>
   );
 }

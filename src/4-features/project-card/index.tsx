@@ -7,54 +7,52 @@ type Props = {
   project: ProjectSummary;
   /** Redni broj na sajtu („08“). */
   number: string;
-  competitionLabel: string;
-  /** Klase za kolonu u mreži (telefon i računar). */
-  className?: string;
-  /** Proporcija slike na računaru, npr. "lg:aspect-[3/2]". Na telefonu je uvek uspravna 3:4. */
-  desktopAspect: string;
-  /** `sizes` slike na računaru, prema širini kolone. */
-  desktopSizes: string;
   headingLevel?: "h2" | "h3";
 };
 
 /**
- * Kartica projekta: velika fotografija (položena na računaru, uspravna na telefonu)
- * i ispod nje jedan diskretan red: broj, naziv, mesto i konkurs.
+ * Kartica projekta u okviru (paspartu): fotografija uvučena u svetlu podlogu, tanka bela
+ * linija oko nje. Na računaru položena 4:3, na telefonu uspravna 4:5. Ispod: broj i mesto, naziv.
+ * Hover: slika se lagano uveća i zatamni, narandžasta linija se razvuče po dnu, naziv se podvuče.
  */
-export function ProjectCard({
-  project,
-  number,
-  competitionLabel,
-  className = "",
-  desktopAspect,
-  desktopSizes,
-  headingLevel = "h2",
-}: Props) {
+export function ProjectCard({ project, number, headingLevel = "h3" }: Props) {
   const Heading = headingLevel;
   const hasPhoto = Boolean(project.photo || project.photoMobile);
   const fallback = fallbackPhoto(Number.parseInt(number, 10) - 1);
 
   return (
-    <Link href={`/projekti/${project.slug}`} className={`group flex flex-col gap-2.5 text-indigo no-underline lg:gap-3.5 ${className}`}>
-      <span className={`relative block aspect-[3/4] w-full overflow-hidden bg-fog ${desktopAspect}`}>
-        <ArtImage
-          desktop={hasPhoto ? project.photo : fallback.desktop}
-          mobile={hasPhoto ? project.photoMobile : fallback.mobile}
-          alt=""
-          sizes={{ desktop: desktopSizes, mobile: "48vw" }}
-          className="transition-opacity duration-500 group-hover:opacity-90"
+    <Link href={`/projekti/${project.slug}`} className="group block text-indigo no-underline">
+      <span className="relative block aspect-[4/5] bg-[#fffdf8] p-3 lg:aspect-[4/3]">
+        <span className="relative block h-full w-full overflow-hidden">
+          <ArtImage
+            desktop={hasPhoto ? project.photo : fallback.desktop}
+            mobile={hasPhoto ? project.photoMobile : fallback.mobile}
+            alt=""
+            sizes={{ desktop: "(min-width: 1360px) 420px, 31vw", mobile: "(min-width: 640px) 48vw, 100vw" }}
+            className="transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <span className="absolute inset-0 bg-indigo/[0.18] opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
+          <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-orange transition-[width] duration-500 ease-out group-hover:w-full" aria-hidden="true" />
+        </span>
+        <span
+          className="pointer-events-none absolute inset-1.5 border border-white/80 shadow-[0_0_0_1px_rgba(36,22,110,0.08)]"
+          aria-hidden="true"
         />
       </span>
-      <span className="flex flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-3.5">
-        <span className="font-cond text-[11px] tracking-[0.12em] text-peri-ink uppercase lg:text-[12px]">
-          {number}
-          <span className="lg:hidden"> · {project.place}</span>
+      <span className="flex items-end justify-between gap-4 px-1 pt-3.5">
+        <span className="flex flex-col gap-1.5">
+          <span className="font-cond text-[11px] tracking-[0.12em] text-peri-ink uppercase">
+            {number} · {project.place}
+          </span>
+          <Heading className="m-0 font-alt text-[18px] leading-snug font-bold underline-offset-4 group-hover:underline lg:text-[17px]">
+            {project.title}
+          </Heading>
         </span>
-        <Heading className="m-0 font-alt text-[13px] leading-snug font-semibold group-hover:underline group-hover:underline-offset-4 lg:text-[15px]">
-          {project.title}
-        </Heading>
-        <span className="hidden text-[13px] font-medium text-slate lg:ml-auto lg:block">
-          {project.place} · {competitionLabel}
+        <span
+          className="-translate-x-2 text-[20px] leading-none opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100"
+          aria-hidden="true"
+        >
+          →
         </span>
       </span>
     </Link>
