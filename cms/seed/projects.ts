@@ -1,4 +1,4 @@
-/** Projekti sa starog sajta, kako su bili u kodu pre Payload-a. Koristi ih samo `npm run seed`. */
+/** Projekti sa starog sajta, kako su bili u kodu pre Payload-a. Koristi ih uvoz (./import.ts). */
 export type SeedProject = {
   slug: string;
   title: string;
