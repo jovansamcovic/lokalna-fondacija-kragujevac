@@ -10,6 +10,7 @@ import {
 import type { CollectionConfig } from "payload";
 
 import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
+import { parseCoordinates } from "../lib/coordinates";
 import { slugify } from "../lib/slugify";
 
 const CYRILLIC_HINT = "Piši ćirilicom — latinična verzija sajta (/lat) pravi se automatski.";
@@ -133,16 +134,52 @@ export const Projects: CollectionConfig = {
       admin: { position: "sidebar" },
     },
     {
-      name: "position",
+      name: "coordinates",
       label: "Tačka na mapi",
-      type: "group",
+      type: "text",
+      virtual: true,
       admin: {
         position: "sidebar",
-        description: "Samo za projekte vezane za jedno mesto. Koordinate: desni klik u Google mapama → kopiraj brojeve.",
+        placeholder: "44.0128, 20.9114",
+        description:
+          "Samo za projekte vezane za jedno mesto. Google mape → desni klik na mesto → klik na brojeve (kopiraju se) → nalepi ovde. Prazno = projekat za ceo grad.",
       },
+      validate: (value: string | null | undefined) => {
+        if (!value || !value.trim()) return true;
+        const point = parseCoordinates(value);
+        if (!point) return "Upiši dve brojke, npr. 44.0128, 20.9114";
+        if (point.lat < 43.8 || point.lat > 44.3 || point.lng < 20.6 || point.lng > 21.2)
+          return "Tačka nije u okolini Kragujevca. Proveri da li su brojke u redosledu širina, dužina.";
+        return true;
+      },
+      hooks: {
+        // Prikaz: postojeća tačka kao "44.0128, 20.9114".
+        afterRead: [
+          ({ siblingData }) => {
+            const position = siblingData?.position as { lat?: number | null; lng?: number | null } | undefined;
+            return typeof position?.lat === "number" && typeof position?.lng === "number"
+              ? `${position.lat}, ${position.lng}`
+              : "";
+          },
+        ],
+        // Čuvanje: nalepljeni tekst → position.lat / position.lng.
+        beforeChange: [
+          ({ value, siblingData }) => {
+            if (typeof value !== "string") return value;
+            const point = value.trim() ? parseCoordinates(value) : null;
+            siblingData.position = point ?? { lat: null, lng: null };
+            return value;
+          },
+        ],
+      },
+    },
+    {
+      name: "position",
+      type: "group",
+      admin: { hidden: true },
       fields: [
-        { name: "lat", label: "Geografska širina (lat)", type: "number", min: 43.8, max: 44.3 },
-        { name: "lng", label: "Geografska dužina (lng)", type: "number", min: 20.6, max: 21.2 },
+        { name: "lat", type: "number" },
+        { name: "lng", type: "number" },
       ],
     },
   ],

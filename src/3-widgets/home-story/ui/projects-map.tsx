@@ -14,6 +14,12 @@ import type { StoryProject } from "../model/types";
  */
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
+/**
+ * Uklapanje projekata u kadar. maxZoom: sa jednim projektom (ili više na istom mestu) mapa bi
+ * inače otišla na najveće uvećanje i prikazala samo sivu površinu bez ulica.
+ */
+const FIT = { padding: { top: 56, right: 40, bottom: 40, left: 40 }, maxZoom: 14 };
+
 /** Boje pinova, iste kao polaroidi i zrna (Tailwind klase → CSS promenljive). */
 const PIN_COLORS: Record<string, string> = {
   "bg-peri": "var(--color-peri)",
@@ -58,7 +64,7 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
         container,
         style: STYLE_URL,
         bounds,
-        fitBoundsOptions: { padding: { top: 56, right: 40, bottom: 40, left: 40 } },
+        fitBoundsOptions: FIT,
         // Jedan prst / točkić ne pomeraju mapu (dva prsta / Ctrl + točkić da), pa tok stranice ostaje miran.
         cooperativeGestures: true,
         attributionControl: { compact: true },
@@ -112,7 +118,7 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
       // Kad se promeni veličina (okretanje telefona), ponovo uklopi sve projekte u kadar.
       const observer = new ResizeObserver(() => {
         map.resize();
-        map.fitBounds(bounds, { padding: { top: 56, right: 40, bottom: 40, left: 40 }, animate: false });
+        map.fitBounds(bounds, { ...FIT, animate: false });
       });
       observer.observe(container);
 
