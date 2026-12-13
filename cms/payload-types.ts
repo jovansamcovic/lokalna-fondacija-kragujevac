@@ -133,9 +133,17 @@ export interface Project {
    */
   summary: string;
   /**
-   * Bez fotografije kartica prikazuje boju i redni broj projekta.
+   * Položena fotografija (npr. 3:2). Lista projekata i vrh stranice projekta na računaru.
    */
   photo?: (number | null) | Media;
+  /**
+   * Uspravna fotografija (npr. 3:4). Na telefonu. Ako je nema, koristi se desktop naslovna.
+   */
+  photoMobile?: (number | null) | Media;
+  /**
+   * Fotografije na dnu stranice projekta. Mešaj uspravne i položene: raspoređuju se kao u časopisu. Klik otvara slajder preko celog ekrana.
+   */
+  gallery?: (number | Media)[] | null;
   body: {
     root: {
       type: string;
@@ -328,6 +336,8 @@ export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   summary?: T;
   photo?: T;
+  photoMobile?: T;
+  gallery?: T;
   body?: T;
   team?: T;
   area?: T;

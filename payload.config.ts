@@ -35,6 +35,9 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || process.env.DATABASE_URI || "" },
     migrationDir: path.resolve(dirname, "cms/migrations"),
+    // Šema se menja samo migracijama (npm run payload migrate:create), nikad automatski:
+    // `npm run seed` lokalno radi nad produkcionom bazom, pa ne sme da je menja usput.
+    push: false,
   }),
   i18n: {
     supportedLanguages: { "rs-latin": rsLatin, rs, en },

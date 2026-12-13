@@ -17,7 +17,12 @@ export type Project = {
   competition: number;
   place: string;
   area: string;
+  /** Naslovna za računar (položena). */
   photo: ProjectPhoto | null;
+  /** Naslovna za telefon (uspravna); bez nje se koristi `photo`. */
+  photoMobile: ProjectPhoto | null;
+  /** Fotografije na dnu stranice projekta, uspravne i položene izmešano. */
+  gallery: ProjectPhoto[];
   summary: string;
   /** Priča o projektu (Lexical rich text). Za običan tekst: `projectText()`. */
   body: SerializedEditorState;
@@ -30,4 +35,4 @@ export type Project = {
 };
 
 /** Projekat bez priče: za kartice i klijentske komponente (manje podataka u pregledaču). */
-export type ProjectSummary = Omit<Project, "body">;
+export type ProjectSummary = Omit<Project, "body" | "gallery">;

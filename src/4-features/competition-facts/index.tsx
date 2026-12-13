@@ -16,7 +16,7 @@ export function CompetitionFacts({ title, rows, untilLabel, deadlineLabel, deadl
     <div className="ui-card w-full">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 font-alt text-[22px] font-extrabold">{title}</p>
-        <span className="inline-flex items-center gap-2 rounded-full bg-sun px-3.5 py-1.5 text-[13px] font-extrabold">
+        <span className="inline-flex items-center gap-2 rounded-[2px] bg-sun px-3.5 py-1.5 text-[13px] font-extrabold">
           <span className="h-2 w-2 rounded-full bg-[#4f9a5a]" aria-hidden="true" />
           <DaysLeft deadline={deadline} />
         </span>

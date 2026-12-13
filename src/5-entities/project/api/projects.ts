@@ -8,7 +8,7 @@ import type { Media, Project as ProjectDoc } from "@/cms/payload-types";
 
 import type { Project, ProjectPhoto, ProjectSummary } from "../model/types";
 
-function toPhoto(media: ProjectDoc["photo"]): ProjectPhoto | null {
+function toPhoto(media: ProjectDoc["photo"] | number | Media): ProjectPhoto | null {
   if (!media || typeof media !== "object") return null;
   const { url, alt, width, height } = media as Media;
   if (!url) return null;
@@ -26,6 +26,8 @@ function toProject(doc: ProjectDoc): Project {
     place: doc.place,
     area: doc.area,
     photo: toPhoto(doc.photo),
+    photoMobile: toPhoto(doc.photoMobile),
+    gallery: (doc.gallery ?? []).map(toPhoto).filter((photo): photo is ProjectPhoto => photo !== null),
     summary: doc.summary,
     body: doc.body as Project["body"],
     ...(hasLink && { link: { label: doc.link?.label || doc.link!.href!, href: doc.link!.href! } }),
@@ -57,7 +59,8 @@ export async function getProject(slug: string): Promise<Project | undefined> {
 
 /** Bez priče, za kartice i klijentske komponente. */
 export function summarize(project: Project): ProjectSummary {
-  const { body, ...rest } = project;
+  const { body, gallery, ...rest } = project;
   void body;
+  void gallery;
   return rest;
 }

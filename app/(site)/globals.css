@@ -102,7 +102,8 @@ html:has(.story-flow) body {
   overscroll-behavior: none;
 }
 
-html:has(.story-flow) main#sadrzaj ~ footer {
+html:has(.story-flow) main#sadrzaj ~ footer,
+html:has(.map-page) main#sadrzaj ~ footer {
   display: none;
 }
 
@@ -268,7 +269,7 @@ html.story-lock {
   gap: 8px;
   min-height: 52px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 16px;
   font-weight: 800;
   color: var(--color-indigo);
@@ -406,7 +407,7 @@ html.story-lock {
 .fl-presets button {
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 14px;
   font-weight: 700;
   box-shadow: inset 0 0 0 1.5px rgba(36, 22, 110, 0.15);
@@ -620,7 +621,7 @@ html.story-lock {
   display: flex;
   gap: clamp(5px, 0.8vw, 8px);
   padding: 10px 14px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: rgba(36, 22, 110, 0.04);
 }
 
@@ -690,7 +691,7 @@ html.story-lock {
     flex-wrap: wrap;
     justify-content: center;
     max-width: 200px;
-    border-radius: 22px;
+    border-radius: 2px;
   }
 }
 
@@ -710,7 +711,7 @@ html.story-lock {
   flex-direction: column;
   gap: clamp(8px, 1.4svh, 12px);
   padding: clamp(20px, 3.4svh, 36px);
-  border-radius: 28px;
+  border-radius: 2px;
   transition: transform 0.25s;
 }
 
@@ -1082,7 +1083,7 @@ html.story-lock {
 }
 
 .ui-card {
-  border-radius: 28px;
+  border-radius: 0;
   background: #fff;
   padding: clamp(22px, 3vw, 34px);
   box-shadow: 0 24px 40px -34px rgba(36, 22, 110, 0.45), inset 0 0 0 1px rgba(36, 22, 110, 0.05);
@@ -1099,7 +1100,7 @@ html.story-lock {
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 14px;
   font-weight: 700;
   box-shadow: inset 0 0 0 1.5px rgba(36, 22, 110, 0.15);

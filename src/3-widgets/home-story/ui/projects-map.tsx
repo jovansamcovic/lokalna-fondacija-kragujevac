@@ -32,10 +32,19 @@ type Props = {
   projects: StoryProject[];
   onSelect: (project: StoryProject) => void;
   className?: string;
+  /**
+   * Jedan prst / točkić ne pomeraju mapu (dva prsta / Ctrl + točkić da), da tok stranice ostane miran.
+   * Na stranici koja je sama mapa to se isključuje.
+   */
+  cooperative?: boolean;
+  /** Prazan prostor oko projekata pri uklapanju u kadar (px), prema širini mape; npr. mesto za panele. */
+  fitPadding?: (width: number) => Padding;
 };
 
+type Padding = { top: number; right: number; bottom: number; left: number };
+
 /** Mapa sa podržanim projektima. Ako se mapa ne učita (nema mreže), prikazuje spisak mesta. */
-export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
+export function ProjectsMap({ projects, onSelect, className = "", cooperative = true, fitPadding }: Props) {
   const t = useTranslations("Story.map");
   const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
@@ -50,6 +59,7 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
   useEffect(() => {
     const container = box.current;
     if (!container || mapped.length === 0) return;
+    const fitFor = (width: number) => ({ ...FIT, ...(fitPadding && { padding: fitPadding(width) }) });
     let cancelled = false;
     let cleanup = () => {};
 
@@ -64,9 +74,8 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
         container,
         style: STYLE_URL,
         bounds,
-        fitBoundsOptions: FIT,
-        // Jedan prst / točkić ne pomeraju mapu (dva prsta / Ctrl + točkić da), pa tok stranice ostaje miran.
-        cooperativeGestures: true,
+        fitBoundsOptions: fitFor(container.clientWidth),
+        cooperativeGestures: cooperative,
         attributionControl: { compact: true },
         dragRotate: false,
         pitchWithRotate: false,
@@ -118,7 +127,7 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
       // Kad se promeni veličina (okretanje telefona), ponovo uklopi sve projekte u kadar.
       const observer = new ResizeObserver(() => {
         map.resize();
-        map.fitBounds(bounds, { ...FIT, animate: false });
+        map.fitBounds(bounds, { ...fitFor(container.clientWidth), animate: false });
       });
       observer.observe(container);
 
@@ -140,14 +149,14 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
 
   if (failed || mapped.length === 0) {
     return (
-      <div className={`st-map st-map-fallback flex flex-col gap-3 overflow-hidden rounded-[28px] p-4 ${className}`}>
+      <div className={`st-map st-map-fallback flex flex-col gap-3 overflow-hidden rounded-none p-4 ${className}`}>
         <ul className="m-0 flex min-h-0 flex-1 list-none flex-wrap content-start gap-2 overflow-y-auto p-0">
           {mapped.map((p) => (
             <li key={p.slug}>
               <button
                 type="button"
                 onClick={() => onSelect(p)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-cream py-1 pr-4 pl-1 text-[14px] font-semibold shadow-[0_2px_8px_rgba(36,22,110,0.12)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-cream py-1 pr-4 pl-1 text-[14px] font-semibold shadow-[0_2px_8px_rgba(36,22,110,0.12)]"
               >
                 <span className={`st-pin st-pin-sm ${p.color}`}>{p.number}</span>
                 {p.place}
@@ -160,5 +169,5 @@ export function ProjectsMap({ projects, onSelect, className = "" }: Props) {
     );
   }
 
-  return <div ref={box} className={`st-map overflow-hidden rounded-[28px] bg-[#eceee6] ${className}`} role="region" aria-label={t("label")} />;
+  return <div ref={box} className={`st-map overflow-hidden rounded-none bg-[#eceee6] ${className}`} role="region" aria-label={t("label")} />;
 }

@@ -10,6 +10,7 @@ import { buttonClass } from "@/src/6-shared/ui/button";
 const NAV = [
   { key: "konkurs", href: "/konkurs" },
   { key: "projekti", href: "/projekti" },
+  { key: "mapa", href: "/mapa" },
   { key: "oNama", href: "/o-nama" },
 ] as const;
 
@@ -21,11 +22,14 @@ export function Header() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  // Stranica projekta nema header: naslovna fotografija ide od ivice do ivice.
+  if (/^\/projekti\/[^/]+\/?$/.test(pathname)) return null;
+
   return (
     <>
       <a
         href="#sadrzaj"
-        className="sr-only z-[60] rounded-full bg-indigo px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[60] rounded-[2px] bg-indigo px-5 py-3 text-cream focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {t("skip")}
       </a>
@@ -57,7 +61,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <nav aria-label={t("scriptLabel")} className="flex rounded-full bg-fog p-1 text-[13px] font-bold">
+            <nav aria-label={t("scriptLabel")} className="flex rounded-[2px] bg-fog p-1 text-[13px] font-bold">
               {(["sr-Cyrl", "sr-Latn"] as const).map((code) => (
                 <Link
                   key={code}
@@ -66,7 +70,7 @@ export function Header() {
                   hrefLang={code}
                   aria-current={code === locale ? "true" : undefined}
                   className={[
-                    "grid min-h-9 min-w-11 place-items-center rounded-full px-2 no-underline",
+                    "grid min-h-9 min-w-11 place-items-center rounded-[2px] px-2 no-underline",
                     code === locale ? "bg-indigo text-cream" : "text-indigo hover:text-peri-ink",
                   ].join(" ")}
                 >
@@ -82,7 +86,7 @@ export function Header() {
               aria-expanded={open}
               aria-controls="mobilni-meni"
               onClick={() => setOpen((value) => !value)}
-              className="grid h-12 w-12 place-items-center rounded-full bg-indigo text-cream lg:hidden"
+              className="grid h-12 w-12 place-items-center rounded-[2px] bg-indigo text-cream lg:hidden"
             >
               <span className="sr-only">{open ? t("close") : t("menu")}</span>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2">

@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "assets": "node scripts/fetch-assets.mjs",
-    "ci": "payload migrate && npm run build",
+    "ci": "payload run cms/scripts/clear-dev-push.ts && payload migrate && npm run build",
     "seed": "payload run cms/seed/seed.ts",
     "payload": "payload",
     "generate": "payload generate:types && payload generate:importmap"
