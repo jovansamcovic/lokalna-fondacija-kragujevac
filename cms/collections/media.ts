@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 
 import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 
@@ -21,6 +21,20 @@ export const Media: CollectionConfig = {
     focalPoint: true,
   },
   hooks: {
+    // Na Vercelu disk nije trajan: bez Blob-a upload ne može da uspe, pa urednik dobija jasnu poruku
+    // umesto "Something went wrong".
+    beforeOperation: [
+      ({ operation }) => {
+        if ((operation === "create" || operation === "update") && process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
+          throw new APIError(
+            "Fotografije nisu podešene: na Vercelu nedostaje BLOB_READ_WRITE_TOKEN (Storage → Blob → poveži sa projektom, pa Redeploy).",
+            500,
+            undefined,
+            true,
+          );
+        }
+      },
+    ],
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
   },
