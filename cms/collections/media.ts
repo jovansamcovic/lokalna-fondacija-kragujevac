@@ -34,6 +34,26 @@ export const Media: CollectionConfig = {
           );
         }
       },
+      // Fajl sa istim imenom kao postojeća fotografija Payload preimenuje u „ime-1.jpg“, ali je pri
+      // slanju direktno iz pregledača fajl već u Blob-u pod starim imenom: nova adresa vraća 404 i
+      // slika se ne vidi. Zato takav upload odbijamo sa jasnom porukom, pre nego što nastane pokvaren zapis.
+      async ({ operation, req }) => {
+        const file = req.file as (typeof req.file & { clientUploadContext?: unknown }) | undefined;
+        if (operation !== "create" || !file?.name || !file.clientUploadContext) return;
+        const { totalDocs } = await req.payload.count({
+          collection: "media",
+          where: { filename: { equals: file.name } },
+          req,
+        });
+        if (totalDocs > 0) {
+          throw new APIError(
+            `Fotografija „${file.name}“ već postoji. Izaberi je u „Odaberite iz postojećih“, ili preimenuj fajl na računaru pa ga ponovo otpremi.`,
+            400,
+            undefined,
+            true,
+          );
+        }
+      },
     ],
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
