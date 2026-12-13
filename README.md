@@ -34,7 +34,7 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 - **Admin**: `/admin`. Prvi nalog se pravi pri prvom otvaranju; ostale urednike dodaje se u *Urednici*.
 - **Projekti** (`cms/collections/projects.ts`): naziv, ukratko, fotografija, priča (rich text), tim, oblast, konkurs, mesto, tačka na mapi, link. Projekat se piše **ćirilicom**; latinica se pravi sama.
 - **Nacrt / Objavljivanje**: sajt prikazuje samo objavljene projekte. Posle objave (ili brisanja) stranice se ponovo grade za nekoliko sekundi (`cms/hooks/revalidate.ts`), bez novog deploy-a. Novi projekat odmah dobija svoju stranicu, broji se na početnoj, na stranici Projekti i na Podrži, a filter dobija dugme za novi konkurs.
-- **Fotografije** se pri uploadu smanjuju na najviše 2000 px i čuvaju kao WebP, a ime fajla se prebacuje u latinicu.
+- **Fotografije** idu iz pregledača direktno u Vercel Blob (i one veće od 4,5 MB, sa telefona). Original se čuva kakav jeste; posetioci dobijaju smanjenu sliku preko `next/image`.
 - **Promena šeme** (nova polja): izmeniti kolekciju, pa `npm run payload migrate:create ime-izmene` i `npm run generate` (tipovi i import mapa admina). Migracije se na Vercelu primenjuju same pri build-u (`npm run ci`, vidi `vercel.json`).
 
 ### Postavljanje na Vercel (jednom)
