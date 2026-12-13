@@ -13,16 +13,14 @@ type Item = { project: ProjectSummary; index: number };
  * 7+5 · cela širina · 5+7 · 6+6. Klase su pune (ne sklapaju se), da ih Tailwind nađe.
  */
 const PATTERN = [
-  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw", row: "pair" },
-  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw", row: "second" },
-  { col: "lg:col-span-12", aspect: "lg:aspect-[21/9]", sizes: "96vw", row: "full" },
-  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw", row: "pair" },
-  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw", row: "second" },
-  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw", row: "pair" },
-  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw", row: "second" },
+  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw" },
+  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw" },
+  { col: "lg:col-span-12", aspect: "lg:aspect-[21/9]", sizes: "96vw" },
+  { col: "lg:col-span-5", aspect: "lg:aspect-[4/3]", sizes: "40vw" },
+  { col: "lg:col-span-7", aspect: "lg:aspect-[3/2]", sizes: "56vw" },
+  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw" },
+  { col: "lg:col-span-6", aspect: "lg:aspect-[3/2]", sizes: "48vw" },
 ] as const;
-
-const FULL = PATTERN[2];
 
 /** Svi projekti sa filterom po konkursu: velike fotografije, diskretni natpisi. */
 export function ProjectWall({ items }: { items: Item[] }) {
@@ -44,29 +42,31 @@ export function ProjectWall({ items }: { items: Item[] }) {
           </p>
           <h1 className="m-0 font-alt text-[24px] leading-tight font-extrabold lg:text-[28px]">{t("title")}</h1>
         </div>
-        <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-x-6 gap-y-1">
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={filter === option.value}
-              onClick={() => setFilter(option.value)}
-              className={[
-                "min-h-11 cursor-pointer border-b-2 bg-transparent px-0 pt-3 pb-0.5 text-[14px] font-semibold",
-                filter === option.value ? "border-indigo text-indigo" : "border-transparent text-slate hover:text-indigo",
-              ].join(" ")}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        {/* Filter tek kad ima bar dva konkursa; sa jednim bi „Svi“ i „1. konkurs“ bili isto. */}
+        {competitions.length > 1 && (
+          <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-x-6 gap-y-1">
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={filter === option.value}
+                onClick={() => setFilter(option.value)}
+                className={[
+                  "min-h-11 cursor-pointer border-b-2 bg-transparent px-0 pt-3 pb-0.5 text-[14px] font-semibold",
+                  filter === option.value ? "border-indigo text-indigo" : "border-transparent text-slate hover:text-indigo",
+                ].join(" ")}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <ul className="m-0 grid list-none grid-cols-2 items-start gap-x-2.5 gap-y-7 p-0 lg:grid-cols-12 lg:items-end lg:gap-x-4 lg:gap-y-14">
         {visible.map((item, position) => {
-          let slot: (typeof PATTERN)[number] = PATTERN[position % PATTERN.length];
-          // Poslednji projekat bez para ide preko cele širine, da red ne ostane poluprazan.
-          if (slot.row === "pair" && position === visible.length - 1) slot = FULL;
+          // Poslednji projekat bez para zadržava svoju širinu (ne razvlači se preko celog ekrana).
+          const slot = PATTERN[position % PATTERN.length];
           return (
             <li key={item.project.slug} className={`${slot.col} ${position % 2 === 1 ? "mt-12 lg:mt-0" : ""}`}>
               <ProjectCard
