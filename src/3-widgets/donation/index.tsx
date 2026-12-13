@@ -26,6 +26,14 @@ export function DonationWidget() {
     () => false,
   );
   const qrFile = useRef<File | null>(null);
+  const qrBox = useRef<HTMLDivElement>(null);
+
+  // Na telefonu je QR ispod izbora iznosa: posle izbora glatko se spusti do njega.
+  const revealQr = () => {
+    if (!window.matchMedia("(max-width: 1023px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => qrBox.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  };
 
   const finalAmount = custom ? Math.max(0, Number(custom.replace(/\D/g, ""))) : amount;
   const valid = finalAmount >= 1;
@@ -125,6 +133,7 @@ export function DonationWidget() {
                   onClick={() => {
                     setAmount(value);
                     setCustom("");
+                    revealQr();
                   }}
                   className={[
                     "min-h-14 rounded-[2px] text-[17px] font-extrabold transition-colors",
@@ -141,7 +150,15 @@ export function DonationWidget() {
               inputMode="numeric"
               placeholder={t("otherPlaceholder")}
               value={custom}
+              enterKeyHint="done"
               onChange={(event) => setCustom(event.target.value.replace(/\D/g, "").slice(0, 7))}
+              // Ne pomera stranu dok se kuca; tek kad se unos završi (Enter / „Gotovo“ ili izlazak iz polja).
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              onBlur={() => {
+                if (custom) revealQr();
+              }}
               className={[
                 "min-h-14 w-full rounded-[2px] px-3 text-center text-[17px] font-extrabold outline-none placeholder:font-semibold placeholder:text-indigo/50 focus-visible:shadow-[inset_0_0_0_2px_var(--color-indigo)]",
                 custom ? "bg-indigo text-cream placeholder:text-cream/60" : "bg-fog",
@@ -174,7 +191,7 @@ export function DonationWidget() {
       </div>
 
       {/* QR */}
-      <div className="relative flex flex-col items-center justify-center rounded-[2px] bg-peri p-8 text-center sm:p-10">
+      <div ref={qrBox} className="relative flex scroll-mt-24 flex-col items-center justify-center rounded-[2px] bg-peri p-8 text-center sm:p-10">
         <p className="ui-kicker !mb-0 text-indigo">{t("qrTitle")}</p>
         <div className="mt-5 rounded-[2px] bg-white p-4">
           {qr && valid ? (
