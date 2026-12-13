@@ -170,8 +170,9 @@ export interface Project {
   competition: number;
   place: string;
   /**
-   * Samo za projekte vezane za jedno mesto. Koordinate: desni klik u Google mapama → kopiraj brojeve.
+   * Samo za projekte vezane za jedno mesto. Google mape → desni klik na mesto → klik na brojeve (kopiraju se) → nalepi ovde. Prazno = projekat za ceo grad.
    */
+  coordinates?: string | null;
   position?: {
     lat?: number | null;
     lng?: number | null;
@@ -339,6 +340,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   competition?: T;
   place?: T;
+  coordinates?: T;
   position?:
     | T
     | {
