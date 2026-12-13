@@ -1,7 +1,7 @@
 /**
  * Jednom, posle povezivanja baze: prebacuje projekte koji su bili u kodu u Payload.
  * Pokretanje: `npm run seed`. Projekti koji već postoje (isti slug) se ne menjaju, osim što
- * dobiju fotografiju ako je nemaju. Skriptu je zato bezbedno pokrenuti ponovo.
+ * dobiju naslovne (desktop i mobilnu) koje nemaju. Skriptu je zato bezbedno pokrenuti ponovo.
  *
  * Fotografije: uzima ih iz public/projekti/ ako postoje (posle `npm run assets` sa starim
  * kodom), a inače pokušava da ih preuzme sa starog sajta (OLD_SITE_URL, podrazumevano lfkg.rs).
@@ -39,33 +39,43 @@ function lexical(paragraphs: string[]) {
   };
 }
 
-async function findPhoto(image: string): Promise<string | null> {
+type Variant = "landscape" | "portrait";
+
+/**
+ * Fotografija projekta: položena (landscape) je naslovna za računar, uspravna (portrait) za telefon.
+ * Prvo traži lokalno (public/projekti/<ime>.jpg, odnosno <ime>-portrait.jpg), pa na starom sajtu
+ * (<ime>-landscape.jpg / <ime>-portrait.jpg). Uspravne nema za svaki projekat, pa njen izostanak nije greška.
+ */
+async function findPhoto(image: string, variant: Variant): Promise<string | null> {
+  const localName = variant === "landscape" ? image : `${image}-portrait`;
   for (const ext of ["webp", "jpg", "jpeg"]) {
-    const file = path.join(ROOT, "public", "projekti", `${image}.${ext}`);
+    const file = path.join(ROOT, "public", "projekti", `${localName}.${ext}`);
     try {
       await fs.access(file);
       return file;
     } catch {}
   }
   const ext = OLD_EXT[image] ?? "jpg";
-  const url = `${OLD}/assets/pictures-news/${image}-landscape.${ext}`;
+  const url = `${OLD}/assets/pictures-news/${image}-${variant}.${ext}`;
   try {
     const response = await fetch(url);
-    if (!response.ok) throw new Error(String(response.status));
-    const file = path.join(os.tmpdir(), `${image}.${ext}`);
+    const type = response.headers.get("content-type") ?? "";
+    // Stari sajt na nepostojeću adresu može da vrati svoju početnu stranu (HTML) umesto 404.
+    if (!response.ok || !type.startsWith("image/")) throw new Error(response.ok ? "nije slika" : String(response.status));
+    const file = path.join(os.tmpdir(), `${image}-${variant}.${ext}`);
     await fs.writeFile(file, Buffer.from(await response.arrayBuffer()));
     return file;
   } catch (error) {
-    console.warn(`  ✗ fotografija ${image}: ${error instanceof Error ? error.message : error}`);
+    if (variant === "landscape") console.warn(`  ✗ fotografija ${image}: ${error instanceof Error ? error.message : error}`);
     return null;
   }
 }
 
 type Payload = Awaited<ReturnType<typeof getPayload>>;
 
-async function uploadPhoto(payload: Payload, project: SeedProject): Promise<number | undefined> {
+async function uploadPhoto(payload: Payload, project: SeedProject, variant: Variant): Promise<number | undefined> {
   if (!project.image) return undefined;
-  const filePath = await findPhoto(project.image);
+  const filePath = await findPhoto(project.image, variant);
   if (!filePath) return undefined;
   const media = await payload.create({
     collection: "media",
@@ -75,6 +85,9 @@ async function uploadPhoto(payload: Payload, project: SeedProject): Promise<numb
   });
   return media.id;
 }
+
+const label = (photo?: number, photoMobile?: number) =>
+  [photo && "desktop", photoMobile && "mobilni"].filter(Boolean).join(" + ") || "bez fotografije";
 
 async function seedProject(payload: Payload, project: SeedProject) {
   const existing = await payload.find({
@@ -86,22 +99,21 @@ async function seedProject(payload: Payload, project: SeedProject) {
   });
   const doc = existing.docs[0];
   if (doc) {
-    if (doc.photo || !project.image) {
-      console.log(`✓ postoji   ${project.slug}`);
-      return;
-    }
-    // Ranije uneto bez fotografije: dodaj je, ostalo (i izmene urednika) ne diraj.
-    const photo = await uploadPhoto(payload, project);
-    if (photo) {
-      await payload.update({ collection: "projects", id: doc.id, data: { photo }, context: { skipRevalidate: true } });
-      console.log(`🖼  slika     ${project.slug}`);
+    // Već postoji: dopuni samo naslovne koje fale; tekst i izmene urednika ne diraj.
+    const data: { photo?: number; photoMobile?: number } = {};
+    if (!doc.photo) data.photo = await uploadPhoto(payload, project, "landscape");
+    if (!doc.photoMobile) data.photoMobile = await uploadPhoto(payload, project, "portrait");
+    if (data.photo || data.photoMobile) {
+      await payload.update({ collection: "projects", id: doc.id, data, context: { skipRevalidate: true } });
+      console.log(`🖼  dopunjeno ${project.slug} (${label(data.photo, data.photoMobile)})`);
     } else {
-      console.log(`✓ postoji   ${project.slug} (bez fotografije)`);
+      console.log(`✓ postoji   ${project.slug}`);
     }
     return;
   }
 
-  const photo = await uploadPhoto(payload, project);
+  const photo = await uploadPhoto(payload, project, "landscape");
+  const photoMobile = await uploadPhoto(payload, project, "portrait");
 
   await payload.create({
     collection: "projects",
@@ -116,12 +128,13 @@ async function seedProject(payload: Payload, project: SeedProject) {
       summary: project.summary,
       body: lexical(project.body),
       photo,
+      photoMobile,
       link: project.link ?? {},
       position: project.position ?? {},
       _status: "published",
     },
   });
-  console.log(`↑ dodat     ${project.slug}${photo ? " (sa fotografijom)" : ""}`);
+  console.log(`↑ dodat     ${project.slug} (${label(photo, photoMobile)})`);
 }
 
 const payload = await getPayload({ config });
@@ -129,5 +142,5 @@ const payload = await getPayload({ config });
 for (const project of SEED_PROJECTS) {
   await seedProject(payload, project);
 }
-console.log("Gotovo.");
+console.log("Gotovo. Da bi se promene videle na sajtu: u adminu otvori bilo koji projekat i klikni Objavljivanje (ili Redeploy na Vercelu).");
 process.exit(0);
