@@ -21,7 +21,12 @@ type Variant = "landscape" | "portrait";
 
 const OLD = process.env.OLD_SITE_URL ?? "https://lfkg.rs";
 const news = OLD_NEWS;
-const ctx = { skipRevalidate: true };
+/**
+ * Uvek nov objekat: Payload koristi prosleđeni `context` direktno (po referenci), a plugin za
+ * Vercel Blob u njega pamti fajl prvog uploada. Sa zajedničkim objektom svaki sledeći upload
+ * bi bio upisan u bazu, ali fajl ne bi stigao u Blob.
+ */
+const ctx = () => ({ skipRevalidate: true });
 
 function lexical(paragraphs: string[]) {
   return {
@@ -77,7 +82,7 @@ async function uploadPhoto(payload: Payload, project: SeedProject, variant: Vari
   if (!project.image) return undefined;
   const filePath = await findPhoto(project.image, variant, log);
   if (!filePath) return undefined;
-  const media = await payload.create({ collection: "media", data: { alt: project.title }, filePath, context: ctx });
+  const media = await payload.create({ collection: "media", data: { alt: project.title }, filePath, context: ctx() });
   return media.id;
 }
 
@@ -96,7 +101,7 @@ async function importProject(payload: Payload, project: SeedProject, log: (line:
     if (!doc.photo) data.photo = await uploadPhoto(payload, project, "landscape", log);
     if (!doc.photoMobile) data.photoMobile = await uploadPhoto(payload, project, "portrait", log);
     if (data.photo || data.photoMobile) {
-      await payload.update({ collection: "projects", id: doc.id, data, context: ctx });
+      await payload.update({ collection: "projects", id: doc.id, data, context: ctx() });
       log(`🖼  dopunjeno ${doc.slug} (${label(data.photo, data.photoMobile)})`);
     } else {
       log(`✓ postoji   ${doc.slug}`);
@@ -108,7 +113,7 @@ async function importProject(payload: Payload, project: SeedProject, log: (line:
   const photoMobile = await uploadPhoto(payload, project, "portrait", log);
   await payload.create({
     collection: "projects",
-    context: ctx,
+    context: ctx(),
     data: {
       title: project.title,
       slug: project.slug,
