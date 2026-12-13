@@ -9,6 +9,7 @@ import { ProjectGallery } from "@/src/3-widgets/project-gallery";
 import { projectParagraphs } from "@/src/5-entities/project";
 import { getProject, getProjects } from "@/src/5-entities/project/api/projects";
 import { ORG, SITE_URL } from "@/src/6-shared/config";
+import { fallbackPhoto } from "@/src/6-shared/lib/fallback-photo";
 import { breadcrumbJsonLd, pageMetadata } from "@/src/6-shared/lib/seo";
 import { inScript } from "@/src/6-shared/lib/translit";
 import { ArtImage } from "@/src/6-shared/ui/art-image";
@@ -102,7 +103,9 @@ export default async function Page({ params }: PageProps) {
         ]}
       />
 
-      <header className={`relative h-[86svh] min-h-[460px] overflow-hidden lg:h-[92svh] ${COLORS[index % COLORS.length]}`}>
+      <header
+        className={`relative overflow-hidden ${photo ? "h-[86svh] min-h-[460px] lg:h-[92svh]" : "h-[56svh] min-h-[340px] lg:h-[66svh]"} ${COLORS[index % COLORS.length]}`}
+      >
         {photo ? (
           <ArtImage
             desktop={project.photo}
@@ -112,9 +115,7 @@ export default async function Page({ params }: PageProps) {
             eager
           />
         ) : (
-          <span className="ui-num absolute inset-0 grid place-items-center text-[clamp(120px,22vw,260px)] text-indigo/90" aria-hidden="true">
-            {number(index)}
-          </span>
+          <ArtImage {...fallbackPhoto(index)} alt="" sizes={{ desktop: "100vw", mobile: "100vw" }} eager />
         )}
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-3 text-white sm:px-8 sm:pt-5">
@@ -131,11 +132,11 @@ export default async function Page({ params }: PageProps) {
       </header>
 
       <div className="mx-auto flex max-w-[1200px] flex-wrap gap-x-20 gap-y-10 px-5 pt-[clamp(36px,6vw,72px)] pb-[clamp(48px,8vw,112px)] sm:px-10">
-        <dl className="m-0 grid flex-[1_1_220px] grid-cols-[auto_1fr] content-start gap-x-5 gap-y-3 text-[13px] leading-normal max-lg:order-2">
+        <dl className="m-0 grid min-w-0 flex-[1_1_220px] grid-cols-[auto_1fr] content-start gap-x-5 gap-y-3 text-[13px] leading-normal max-lg:order-2">
           {meta.map((row) => (
             <div key={row.label} className="contents">
               <dt className="font-cond tracking-[0.12em] text-peri-ink uppercase">{row.label}</dt>
-              <dd className="m-0 font-medium">
+              <dd className="m-0 font-medium [overflow-wrap:anywhere]">
                 {row.value}
                 {row.map && (
                   <>
@@ -149,7 +150,7 @@ export default async function Page({ params }: PageProps) {
             </div>
           ))}
         </dl>
-        <div className="max-w-[680px] flex-[999_1_560px]">
+        <div className="max-w-[680px] min-w-0 flex-[999_1_560px] [overflow-wrap:anywhere]">
           <h1 className="m-0 font-alt text-[22px] leading-tight font-extrabold lg:text-[26px]">{project.title}</h1>
           <p className="mt-2 mb-0 text-[16px] font-semibold text-slate lg:text-[17px]">{project.summary}</p>
           <div className="ui-text mt-7 text-[16px] leading-[1.75] text-indigo-700 lg:mt-9 lg:text-[18px]">
@@ -178,8 +179,8 @@ export default async function Page({ params }: PageProps) {
                 className={`group relative block h-[240px] flex-[1_1_360px] overflow-hidden no-underline lg:h-[380px] ${COLORS[otherIndex % COLORS.length]}`}
               >
                 <ArtImage
-                  desktop={other.photo}
-                  mobile={other.photo}
+                  desktop={other.photo ?? other.photoMobile ?? fallbackPhoto(otherIndex).desktop}
+                  mobile={other.photo ?? other.photoMobile ?? fallbackPhoto(otherIndex).desktop}
                   alt=""
                   sizes={{ desktop: "50vw", mobile: "100vw" }}
                   className="transition-transform duration-700 group-hover:scale-[1.03]"
