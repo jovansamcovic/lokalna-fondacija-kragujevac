@@ -224,6 +224,8 @@
     "backShort": "Пројекти",
     "prev": "Претходни",
     "next": "Следећи",
+    "nextProject": "Следећи пројекат",
+    "prevProject": "Претходни",
     "onMap": "на мапи"
   },
   "ONama": {

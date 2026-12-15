@@ -65,14 +65,14 @@ export function ProjectGallery({ photos, title }: Props) {
                   setOpen(item.index);
                 }}
                 aria-label={t("open", { number: item.index + 1, count })}
-                className={`relative block w-full cursor-zoom-in overflow-hidden bg-fog p-0 ${item.aspect} ${item.cls}`}
+                className={`pj-reveal relative block w-full cursor-zoom-in overflow-hidden bg-fog p-0 ${item.aspect} ${item.cls}`}
               >
                 <Image
                   src={item.photo.url}
                   alt={item.photo.alt || ""}
                   fill
                   sizes={item.sizes}
-                  className="object-cover transition-opacity duration-300 hover:opacity-90"
+                  className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
                 />
               </button>
             ))}
