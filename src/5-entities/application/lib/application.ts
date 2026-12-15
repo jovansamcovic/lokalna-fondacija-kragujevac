@@ -1,8 +1,8 @@
 import { CURRENT_COMPETITION } from "@/src/5-entities/competition";
 import { translit } from "@/src/6-shared/lib/translit";
 
-import { ASSOCIATION, DURATIONS, FORMS, HEARD, INVOLVE, MAX_BUDGET_ROWS, TARGET_GROUPS, THEMES } from "../model/options";
-import { EMPTY_APPLICATION, type ApplicationData } from "../model/types";
+import { ADULT, AGES, ASSOCIATION, COST_KINDS, DURATIONS, FORMS, GENDERS, HEARD, INVOLVE, JOB_KINDS, MAX_BUDGET_ROWS, MAX_MEMBERS, MONTHS, TARGET_GROUPS, THEMES } from "../model/options";
+import { EMPTY_APPLICATION, type ApplicationData, type BudgetItem, type Member } from "../model/types";
 
 const fmt = new Intl.NumberFormat("sr-RS");
 
@@ -10,8 +10,33 @@ export const formatRsd = (value: number) => fmt.format(value);
 
 export const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
-export const budgetTotal = (data: ApplicationData) =>
-  data.budget.reduce((sum, row) => sum + (Number.parseInt(row.price, 10) || 0), 0);
+/** Iznos jednog troška: količina × cena po komadu. */
+export const itemTotal = (item: BudgetItem) => Math.max(0, item.qty || 0) * Math.max(0, item.price || 0);
+
+export const budgetTotal = (data: ApplicationData) => data.budget.reduce((sum, item) => sum + itemTotal(item), 0);
+
+/** Članovi koji imaju bar nešto upisano. */
+export const filledMembers = (data: ApplicationData) =>
+  data.members.filter((m) => m.name.trim() || m.age || m.gender || m.jobKind || m.job.trim() || m.role.trim());
+
+/** Broj članova, punoletnih, žena i muškaraca (za pregled i PDF). */
+export function teamStats(data: ApplicationData) {
+  const members = filledMembers(data);
+  return {
+    count: members.length,
+    adults: members.filter((m) => m.age === ADULT).length,
+    women: members.filter((m) => m.gender === GENDERS[0]).length,
+    men: members.filter((m) => m.gender === GENDERS[1]).length,
+  };
+}
+
+/** „Марија (18+, учитељица) – одговорна за пројекат“ */
+export function memberLine(member: Member): string {
+  const job = member.job.trim() || member.jobKind;
+  const details = [member.age, job].filter(Boolean).join(", ");
+  const head = `${member.name.trim() || "Члан"}${details ? ` (${details})` : ""}`;
+  return member.role.trim() ? `${head} – ${member.role.trim()}` : head;
+}
 
 export type BudgetStatus = "low" | "ok" | "high";
 
@@ -75,12 +100,12 @@ export const SECTION_STEPS = { general: 17, group: 11, summary: 2, idea: 3, budg
 
 export function applicationSections(data: ApplicationData): Section[] {
   const total = budgetTotal(data);
-  const team = data.broj.trim()
+  const stats = teamStats(data);
+  const team = stats.count
     ? [
-        `${data.broj.trim()} чланова` + (data.zene || data.muski ? ` (${data.zene || 0} ж, ${data.muski || 0} м)` : ""),
-        data.zanimanja.trim() && `Занимања: ${data.zanimanja.trim()}`,
+        `${stats.count} чланова (${stats.women} ж, ${stats.men} м), од тога ${stats.adults} пунолетних`,
+        ...filledMembers(data).map((member, index) => `${index + 1}. ${memberLine(member)}`),
         data.odluka && `Одлучивање: ${data.odluka}`,
-        data.adult ? "Бар један члан тима је пунолетан." : "",
       ]
         .filter(Boolean)
         .join("\n")
@@ -137,8 +162,11 @@ export function applicationSections(data: ApplicationData): Section[] {
         text(
           "Кратак план реализације и кључне активности",
           data.plan
-            .filter((row) => row.what.trim())
-            .map((row) => `${row.when} – ${row.what.trim()}`)
+            .filter((step) => step.title.trim())
+            .map((step, index) => {
+              const when = step.months.length ? ` (${step.months.join(", ")})` : "";
+              return `${index + 1}. ${step.title.trim()}${when}${step.desc.trim() ? `\n   ${step.desc.trim()}` : ""}`;
+            })
             .join("\n"),
         ),
         text("Укључивање других чланова заједнице", [data.ukljuc.join(", "), data.ukljOpis.trim()].filter(Boolean).join(". ")),
@@ -151,11 +179,14 @@ export function applicationSections(data: ApplicationData): Section[] {
         {
           kind: "budget",
           rows: data.budget
-            .filter((row) => row.name.trim() || row.price)
-            .map((row, index) => ({
+            .filter((item) => item.name.trim() || itemTotal(item))
+            .map((item, index) => ({
               n: index + 1,
-              name: row.name.trim() || "—",
-              price: row.price ? formatRsd(Number.parseInt(row.price, 10) || 0) : "—",
+              name:
+                [item.name.trim() || "—", item.qty > 1 && item.price ? `${item.qty} × ${formatRsd(item.price)}` : "", item.why.trim()]
+                  .filter(Boolean)
+                  .join(" · "),
+              price: formatRsd(itemTotal(item)),
             })),
           total: formatRsd(total),
         },
@@ -171,7 +202,6 @@ export function applicationSections(data: ApplicationData): Section[] {
 const str = (value: unknown, max = 6000) => (typeof value === "string" ? value.slice(0, max) : "");
 const list = (value: unknown, allowed: readonly string[]) =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && allowed.includes(item)) : [];
-const digits = (value: unknown) => str(value, 12).replace(/\D/g, "");
 
 /** Pravi ispravan ApplicationData od bilo čega (nepoznata polja se odbacuju, dužine se seku). */
 export function sanitizeApplication(input: unknown): ApplicationData {
@@ -182,17 +212,31 @@ export function sanitizeApplication(input: unknown): ApplicationData {
     if (typeof EMPTY_APPLICATION[key] === "string") (out as Record<string, unknown>)[key] = str(raw[key]);
   }
   out.don = raw.don === "yes" || raw.don === "no" ? raw.don : "";
-  out.adult = raw.adult === true;
   out.ciljna = list(raw.ciljna, TARGET_GROUPS);
   out.ukljuc = list(raw.ukljuc, INVOLVE);
   out.cuo = list(raw.cuo, HEARD.map(([form]) => form));
+  const rec = (row: unknown) => (row && typeof row === "object" ? (row as Record<string, unknown>) : {});
+  const pick = (value: unknown, allowed: readonly string[]) => (typeof value === "string" && allowed.includes(value) ? value : "");
+  const num = (value: unknown, max: number) => Math.min(max, Math.max(0, Math.floor(Number(value) || 0)));
   out.plan = (Array.isArray(raw.plan) ? raw.plan : []).slice(0, 12).map((row) => ({
-    what: str((row as Record<string, unknown>)?.what, 300),
-    when: str((row as Record<string, unknown>)?.when, 20),
+    title: str(rec(row).title, 200),
+    desc: str(rec(row).desc, 1500),
+    months: list(rec(row).months, MONTHS),
   }));
   out.budget = (Array.isArray(raw.budget) ? raw.budget : []).slice(0, MAX_BUDGET_ROWS).map((row) => ({
-    name: str((row as Record<string, unknown>)?.name, 200),
-    price: digits((row as Record<string, unknown>)?.price),
+    cat: pick(rec(row).cat, COST_KINDS),
+    name: str(rec(row).name, 200),
+    why: str(rec(row).why, 500),
+    qty: num(rec(row).qty, 9999),
+    price: num(rec(row).price, 9_999_999),
+  }));
+  out.members = (Array.isArray(raw.members) ? raw.members : []).slice(0, MAX_MEMBERS).map((row) => ({
+    name: str(rec(row).name, 80),
+    age: pick(rec(row).age, AGES),
+    gender: pick(rec(row).gender, GENDERS),
+    jobKind: pick(rec(row).jobKind, JOB_KINDS),
+    job: str(rec(row).job, 120),
+    role: str(rec(row).role, 200),
   }));
   return out;
 }

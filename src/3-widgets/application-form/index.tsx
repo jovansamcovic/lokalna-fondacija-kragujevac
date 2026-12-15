@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import { downloadApplicationPdf, submitApplication } from "@/src/4-features/application-submit";
 import {
@@ -12,11 +12,9 @@ import {
   EMPTY_APPLICATION,
   formatRsd,
   isAssociation,
-  MAX_BUDGET_ROWS,
   applicationProblems,
   missingForSubmit,
   stepProblem,
-  MONTHS,
   THEME_ICONS,
   wordCount,
   type ApplicationData,
@@ -27,11 +25,14 @@ import { CURRENT_COMPETITION } from "@/src/5-entities/competition";
 import { inScript } from "@/src/6-shared/lib/translit";
 
 import { ALL_PLACES, DECISIONS, PARTS, POPULAR_PLACES, QUESTION_COUNT, REVIEW_STEP, STEPS, THANKS_STEP, type Step } from "./model/steps";
+import { Chip, INPUT, LABEL } from "./ui/controls";
+import { BudgetCards, PlanCards, TeamCards } from "./ui/cards";
 import { ApplicationIntro } from "./ui/intro";
 import { ApplicationPreview } from "./ui/preview";
 import { ApplicationSent } from "./ui/sent";
 
-const DRAFT_KEY = `lfkg-prijava-${CURRENT_COMPETITION.number}`;
+// v2: plan, budžet i tim su kartice (stari nacrti imaju drugačiji oblik, pa se ne učitavaju).
+const DRAFT_KEY = `lfkg-prijava-${CURRENT_COMPETITION.number}-v2`;
 
 type Draft = { data: ApplicationData; step: number };
 
@@ -48,31 +49,6 @@ function readDraft(): Draft | null {
 }
 
 const noop = () => () => {};
-
-// Zajednički izgled kao na sajtu (ui-pill, dugmad sa 2 px zaobljenja, tanki indigo okvir).
-const INPUT =
-  "rounded-[2px] bg-[#fffdf6] px-4 py-3.5 text-[17px] font-medium text-indigo shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.22)] outline-none placeholder:text-[#8b86a8] focus:shadow-[inset_0_0_0_2px_var(--color-indigo)]";
-const LABEL = "font-cond text-[13px] font-medium tracking-[0.12em] text-peri-ink uppercase";
-const ADD = "min-h-11 self-start text-[15px] font-bold underline underline-offset-4";
-
-function Chip({ selected, onClick, children, wide = false }: { selected: boolean; onClick: () => void; children: ReactNode; wide?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={[
-        "rounded-[2px] text-left text-[15px] font-bold transition-colors",
-        wide ? "flex min-h-[112px] flex-col items-start gap-3 p-4" : "min-h-11 px-4 py-2.5",
-        selected
-          ? "bg-indigo text-cream"
-          : "bg-[#fffdf6] text-indigo shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.15)] hover:shadow-[inset_0_0_0_1.5px_var(--color-indigo)]",
-      ].join(" ")}
-    >
-      {children}
-    </button>
-  );
-}
 
 /** Prijava na konkurs, jedno pitanje po ekranu, sa PDF pregledom i slanjem na kraju. */
 export function ApplicationForm() {
@@ -358,84 +334,12 @@ export function ApplicationForm() {
               </>
             )}
 
-            {current.type === "plan" && (
-              <>
-                {data.plan.map((row, index) => (
-                  <div key={index} className="flex items-center gap-2.5">
-                    <span className="ui-num w-7 shrink-0 text-[24px]">{index + 1}</span>
-                    <input
-                      className={`${INPUT} min-w-0 flex-1`}
-                      aria-label={tx(`Корак ${index + 1}`)}
-                      placeholder={tx(["Нпр. Купујемо саднице", "Садимо са комшијама", "Правимо клупе"][index] ?? "Следећи корак")}
-                      value={row.what}
-                      onChange={(event) =>
-                        set(
-                          "plan",
-                          data.plan.map((r, i) => (i === index ? { ...r, what: event.target.value } : r)),
-                        )
-                      }
-                    />
-                    <select
-                      className={`${INPUT} w-[120px] shrink-0 px-2`}
-                      aria-label={tx(`Месец за корак ${index + 1}`)}
-                      value={row.when}
-                      onChange={(event) =>
-                        set(
-                          "plan",
-                          data.plan.map((r, i) => (i === index ? { ...r, when: event.target.value } : r)),
-                        )
-                      }
-                    >
-                      {MONTHS.map((month) => (
-                        <option key={month} value={month}>
-                          {tx(month)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-                <button type="button" className={ADD} onClick={() => set("plan", [...data.plan, { what: "", when: "Јун" }])}>
-                  + {tx("Додај корак")}
-                </button>
-              </>
-            )}
+            {current.type === "plan" && <PlanCards plan={data.plan} onChange={(plan) => set("plan", plan)} tx={tx} />}
 
             {current.type === "budget" && (
               <>
-                {data.budget.map((row, index) => (
-                  <div key={index} className="flex gap-2.5">
-                    <input
-                      className={`${INPUT} min-w-0 flex-1`}
-                      aria-label={tx(`Опис трошка ${index + 1}`)}
-                      placeholder={tx(index === 0 ? "Нпр. Саднице (5 ком.)" : "Опис трошка")}
-                      value={row.name}
-                      onChange={(event) =>
-                        set(
-                          "budget",
-                          data.budget.map((r, i) => (i === index ? { ...r, name: event.target.value } : r)),
-                        )
-                      }
-                    />
-                    <input
-                      className={`${INPUT} w-[130px] shrink-0 text-right`}
-                      inputMode="numeric"
-                      aria-label={tx(`Износ у динарима ${index + 1}`)}
-                      placeholder={tx("дин.")}
-                      value={row.price ? formatRsd(Number(row.price)) : ""}
-                      onChange={(event) =>
-                        set(
-                          "budget",
-                          data.budget.map((r, i) => (i === index ? { ...r, price: event.target.value.replace(/\D/g, "").slice(0, 7) } : r)),
-                        )
-                      }
-                    />
-                  </div>
-                ))}
-                {data.budget.length < MAX_BUDGET_ROWS && (
-                  <button type="button" className={ADD} onClick={() => set("budget", [...data.budget, { name: "", price: "" }])}>
-                    + {tx(`Додај трошак (још ${MAX_BUDGET_ROWS - data.budget.length})`)}
-                  </button>
-                )}
+                <BudgetCards budget={data.budget} onChange={(budget) => set("budget", budget)} tx={tx} />
+                <p className="m-0 text-[14px] text-indigo-700">{tx("Хонорари за чланове тима нису дозвољени. Не мора тачно до динара.")}</p>
                 <div className="flex flex-col gap-3 border-t-[1.5px] border-indigo/15 pt-4">
                   <div className="flex items-baseline justify-between">
                     <span className={LABEL}>{tx("Укупно")}</span>
@@ -497,66 +401,15 @@ export function ApplicationForm() {
 
             {current.type === "team" && (
               <>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {(
-                    [
-                      ["broj", "Укупно", "5"],
-                      ["zene", "Жене", "3"],
-                      ["muski", "Мушкарци", "2"],
-                    ] as const
-                  ).map(([key, label, example]) => (
-                    <label key={key} className="flex flex-col gap-2">
-                      <span className={LABEL}>{tx(label)}</span>
-                      <input
-                        className={`${INPUT} w-full`}
-                        inputMode="numeric"
-                        placeholder={example}
-                        value={data[key]}
-                        onChange={(event) => set(key, event.target.value.replace(/\D/g, "").slice(0, 3))}
-                      />
-                    </label>
-                  ))}
-                </div>
-                <label className="flex flex-col gap-2">
-                  <span className={LABEL}>{tx("Чиме се бавите?")}</span>
-                  <input
-                    className={`${INPUT} w-full`}
-                    placeholder={tx("Нпр. три ђака, учитељица, тата столар")}
-                    value={data.zanimanja}
-                    onChange={setText("zanimanja")}
-                  />
-                </label>
-                <span className={LABEL}>{tx("Како одлучујете?")}</span>
-                <div className="-mt-2 flex flex-wrap gap-2.5" role="group" aria-label={tx("Како одлучујете?")}>
+                <TeamCards data={data} onChange={(members) => set("members", members)} tx={tx} />
+                <span className={LABEL}>{tx("Како се договарате?")}</span>
+                <div className="-mt-2 flex flex-wrap gap-2.5" role="group" aria-label={tx("Како се договарате?")}>
                   {DECISIONS.map((option) => (
                     <Chip key={option} selected={data.odluka === option} onClick={() => set("odluka", option)}>
                       {tx(option)}
                     </Chip>
                   ))}
                 </div>
-                <label
-                  className={[
-                    "flex cursor-pointer items-start gap-3.5 rounded-[2px] p-4 text-[17px] font-bold transition-colors",
-                    data.adult
-                      ? "bg-indigo text-cream"
-                      : blocked
-                        ? "bg-sun/40 shadow-[inset_0_0_0_2px_var(--color-indigo)]"
-                        : "bg-[#fffdf6] shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.22)]",
-                  ].join(" ")}
-                >
-                  <input
-                    type="checkbox"
-                    className="mt-0.5 h-6 w-6 shrink-0 accent-sun"
-                    checked={data.adult}
-                    onChange={(event) => set("adult", event.target.checked)}
-                  />
-                  <span>
-                    {tx("Бар један члан тима има 18 или више година")}
-                    <span className={`mt-1 block text-[14px] font-medium ${data.adult ? "text-cream/80" : "text-indigo-700"}`}>
-                      {tx("Обавезно. Пунолетна особа је одговорна за пројекат.")}
-                    </span>
-                  </span>
-                </label>
               </>
             )}
 

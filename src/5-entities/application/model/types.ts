@@ -1,8 +1,14 @@
-/** Jedna stavka plana: šta se radi i u kom mesecu. */
-export type PlanRow = { what: string; when: string };
+/** Jedan korak plana (kartica): kratak naziv, duži opis i meseci u kojima se radi. */
+export type PlanStep = { title: string; desc: string; months: string[] };
 
-/** Jedan red budžeta, kao u tabeli Prijavnog formulara („опис трошка / износ у РСД“). */
-export type BudgetRow = { name: string; price: string };
+/**
+ * Jedan trošak (kartica): vrsta, naziv, za šta služi, količina × cena po komadu.
+ * U PDF-u postaje red tabele „опис трошка / износ у РСД“.
+ */
+export type BudgetItem = { cat: string; name: string; why: string; qty: number; price: number };
+
+/** Jedan član tima (kartica). Iz članova se računaju broj, punoletni i žene/muškarci. */
+export type Member = { name: string; age: string; gender: string; jobKind: string; job: string; role: string };
 
 /**
  * Sve što prijava sadrži. Polja prate „Пријавни формулар“ trećeg konkursa (DOCX),
@@ -19,10 +25,10 @@ export type ApplicationData = {
   ciljna: string[];
   ciljnaOpis: string;
   promena: string;
-  plan: PlanRow[];
+  plan: PlanStep[];
   ukljuc: string[];
   ukljOpis: string;
-  budget: BudgetRow[];
+  budget: BudgetItem[];
   // Tim
   oblik: string;
   grupa: string;
@@ -32,12 +38,8 @@ export type ApplicationData = {
   don: "" | "yes" | "no";
   donacije: string;
   nastanak: string;
-  broj: string;
-  zene: string;
-  muski: string;
-  zanimanja: string;
+  members: Member[];
   odluka: string;
-  adult: boolean;
   ponos: string;
   // Kontakt
   ime: string;
@@ -47,6 +49,8 @@ export type ApplicationData = {
   cuo: string[];
   cuoOpis: string;
 };
+
+export const EMPTY_MEMBER: Member = { name: "", age: "", gender: "", jobKind: "", job: "", role: "" };
 
 export const EMPTY_APPLICATION: ApplicationData = {
   naziv: "",
@@ -58,18 +62,10 @@ export const EMPTY_APPLICATION: ApplicationData = {
   ciljna: [],
   ciljnaOpis: "",
   promena: "",
-  plan: [
-    { what: "", when: "Март" },
-    { what: "", when: "Април" },
-    { what: "", when: "Мај" },
-  ],
+  plan: [{ title: "", desc: "", months: [] }],
   ukljuc: [],
   ukljOpis: "",
-  budget: [
-    { name: "", price: "" },
-    { name: "", price: "" },
-    { name: "", price: "" },
-  ],
+  budget: [{ cat: "", name: "", why: "", qty: 1, price: 0 }],
   oblik: "",
   grupa: "",
   trajanje: "",
@@ -78,12 +74,8 @@ export const EMPTY_APPLICATION: ApplicationData = {
   don: "",
   donacije: "",
   nastanak: "",
-  broj: "",
-  zene: "",
-  muski: "",
-  zanimanja: "",
+  members: [EMPTY_MEMBER, EMPTY_MEMBER, EMPTY_MEMBER],
   odluka: "",
-  adult: false,
   ponos: "",
   ime: "",
   tel: "",

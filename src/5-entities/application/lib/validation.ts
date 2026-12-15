@@ -2,7 +2,7 @@ import { CURRENT_COMPETITION } from "@/src/5-entities/competition";
 
 import { ASSOCIATION, HEARD } from "../model/options";
 import type { ApplicationData } from "../model/types";
-import { budgetTotal, formatRsd, isEmail, wordCount } from "./application";
+import { budgetTotal, filledMembers, formatRsd, isEmail, itemTotal, teamStats, wordCount } from "./application";
 
 /** Koraci forme koji se proveravaju (isti redosled kao pitanja). */
 export type StepId =
@@ -54,17 +54,30 @@ export function applicationProblems(data: ApplicationData): Problem[] {
   if (!filled(data.zajednica, MIN_TEXT)) add("zajednica", "Опишите ваш крај бар једном реченицом.");
   if (!data.ciljna.length) add("ciljna", "Изаберите бар једну групу којој ће бити боље.");
   if (!filled(data.promena, MIN_TEXT)) add("promena", "Напишите бар једном реченицом шта ће бити другачије.");
-  if (!data.plan.some((row) => filled(row.what, 3))) add("plan", "Упишите бар један корак плана.");
+  const steps = data.plan.filter((step) => step.title.trim() || step.desc.trim() || step.months.length);
+  const stepNo = (step: (typeof steps)[number]) => data.plan.indexOf(step) + 1;
+  const noTitle = steps.find((step) => !filled(step.title, 3));
+  const noDesc = steps.find((step) => !filled(step.desc, MIN_TEXT));
+  const noMonth = steps.find((step) => !step.months.length);
+  if (!steps.length) add("plan", "Додајте бар један корак плана.");
+  else if (noTitle) add("plan", `Упишите кратко шта радите у кораку ${stepNo(noTitle)}.`);
+  else if (noDesc) add("plan", `Опишите корак ${stepNo(noDesc)} бар једном реченицом.`);
+  else if (noMonth) add("plan", `Изаберите месец за корак ${stepNo(noMonth)}.`);
   if (!data.ukljuc.length && !filled(data.ukljOpis, MIN_TEXT))
     add("ukljuc", "Изаберите бар један начин или напишите како ћете укључити друге.");
 
-  const rows = data.budget.filter((row) => row.name.trim() || row.price);
+  const items = data.budget.filter((item) => item.name.trim() || item.why.trim() || item.cat || item.price);
   const total = budgetTotal(data);
-  const unnamed = rows.find((row) => row.price && !row.name.trim());
-  const unpriced = rows.find((row) => row.name.trim() && !(Number.parseInt(row.price, 10) > 0));
-  if (!rows.length) add("budget", "Упишите бар један трошак и његов износ.");
-  else if (unnamed) add("budget", "Упишите опис трошка у сваком реду који има износ.");
-  else if (unpriced) add("budget", `Упишите износ за „${unpriced.name.trim()}“.`);
+  const itemNo = (item: (typeof items)[number]) => data.budget.indexOf(item) + 1;
+  const noCat = items.find((item) => !item.cat);
+  const noName = items.find((item) => !filled(item.name, 2));
+  const noWhy = items.find((item) => !filled(item.why, 3));
+  const noPrice = items.find((item) => !itemTotal(item));
+  if (!items.length) add("budget", "Додајте бар један трошак.");
+  else if (noCat) add("budget", `Изаберите шта је трошак ${itemNo(noCat)} (материјал, алат, штампа…).`);
+  else if (noName) add("budget", `Упишите назив трошка ${itemNo(noName)}.`);
+  else if (noWhy) add("budget", `Напишите за шта вам треба трошак ${itemNo(noWhy)}.`);
+  else if (noPrice) add("budget", `Упишите цену за трошак ${itemNo(noPrice)}.`);
   else if (total < CURRENT_COMPETITION.minRsd)
     add("budget", `Укупно је ${formatRsd(total)} дин., а најмање је ${formatRsd(CURRENT_COMPETITION.minRsd)}. Додајте још трошкова.`);
   else if (total > CURRENT_COMPETITION.maxRsd)
@@ -80,14 +93,21 @@ export function applicationProblems(data: ApplicationData): Problem[] {
   else if (data.don === "yes" && !filled(data.donacije, 3)) add("money", "Напишите шта сте добили и од кога.");
   if (!filled(data.nastanak, MIN_TEXT)) add("nastanak", "Напишите бар једном реченицом како сте се скупили.");
 
-  if (!data.adult)
-    add("team", "У тиму мора бити бар једна пунолетна особа (18 или више година). Она је одговорна за пројекат. Ако је имате, означите квадратић.");
-  const members = Number.parseInt(data.broj, 10) || 0;
-  if (!members) add("team", "Упишите колико вас је у тиму.");
-  else if (data.oblik !== ASSOCIATION && members < 3) add("team", "Неформална група мора имати бар 3 члана.");
-  else if (!data.zene || !data.muski) add("team", "Упишите колико је жена и мушкараца у тиму (може и 0).");
-  else if (!filled(data.zanimanja, 3)) add("team", "Упишите чиме се бавите.");
-  else if (!data.odluka) add("team", "Изаберите како одлучујете.");
+  const members = filledMembers(data);
+  const stats = teamStats(data);
+  const memberNo = (member: (typeof members)[number]) => data.members.indexOf(member) + 1;
+  const noMemberName = members.find((m) => !filled(m.name, 2));
+  const noAge = members.find((m) => !m.age);
+  const noGender = members.find((m) => !m.gender);
+  const noJob = members.find((m) => !m.jobKind);
+  if (data.oblik !== ASSOCIATION && stats.count < 3) add("team", `Неформална група мора имати бар 3 члана (сада ${stats.count}).`);
+  else if (!stats.count) add("team", "Додајте бар једног члана тима.");
+  else if (noMemberName) add("team", `Упишите име члана ${memberNo(noMemberName)}.`);
+  else if (noAge) add("team", `Изаберите узраст за: ${noAge.name.trim()}.`);
+  else if (noGender) add("team", `Изаберите пол за: ${noGender.name.trim()}.`);
+  else if (noJob) add("team", `Изаберите чиме се бави: ${noJob.name.trim()}.`);
+  else if (!stats.adults) add("team", "У тиму мора бити бар једна пунолетна особа (18+). Она је одговорна за пројекат.");
+  else if (!data.odluka) add("team", "Изаберите како се договарате.");
   if (!filled(data.ponos, MIN_TEXT)) add("ponos", "Напишите бар једном реченицом на шта сте поносни или шта сте договорили.");
 
   // 3 · KONTAKT
