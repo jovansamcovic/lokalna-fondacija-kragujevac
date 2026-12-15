@@ -111,4 +111,15 @@ export const HEARD = [
 /** Projekat traje najviše 7 meseci i završava se do 31. avgusta 2027. */
 export const MONTHS = ["Фебруар", "Март", "Април", "Мај", "Јун", "Јул", "Август"] as const;
 
+/** Vrste troškova (boja kartice u formi). */
+export const COST_KINDS = ["Материјал", "Алат", "Штампа", "Превоз", "Храна и пиће", "Услуга", "Нешто друго"] as const;
+
+/** Član tima. ADULT je uslov konkursa (bar jedan punoletan). */
+export const AGES = ["До 15", "15–17", "18+"] as const;
+export const ADULT = AGES[2];
+export const GENDERS = ["Женски", "Мушки", "Не желим да кажем"] as const;
+export const JOB_KINDS = ["Ученик/ца", "Студент/киња", "Запослен/а", "Пензионер/ка", "Нешто друго"] as const;
+
+export const MAX_MEMBERS = 20;
+
 export const MAX_BUDGET_ROWS = 10;
