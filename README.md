@@ -19,14 +19,13 @@ npm install
 cp .env.example .env   # upisati DATABASE_URL i PAYLOAD_SECRET
 npm run payload migrate  # napravi tabele u bazi
 npm run seed           # jednom: 15 postojećih projekata (sa fotografijama sa starog lfkg.rs) u bazu
-npm run assets         # jednom: konkursna dokumenta sa starog lfkg.rs
 npm run dev            # http://localhost:3000, admin na http://localhost:3000/admin
 npm run build
 npm run lint
 ```
 
-`npm run seed` i `npm run assets` treba pokrenuti **pre nego što se stari sajt ugasi**, jer
-preuzimaju fotografije projekata i dokumenta trećeg konkursa (`public/dokumenta/konkurs-3/`).
+`npm run seed` treba pokrenuti **pre nego što se stari sajt ugasi**, jer
+preuzima fotografije projekata.
 Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 
 ## Sadržaj (Payload CMS)
@@ -62,7 +61,8 @@ Projekat bez fotografije prikazuje boju i redni broj, pa sajt radi i bez njih.
 | Ruta | Sadržaj |
 | --- | --- |
 | `/` | Čist tok bez skrolovanja, sedam koraka (ceo korak je uvek na ekranu): početak sa spomenikom „Prekinuti let” → ti doniraš → udvostručeno → ideje na mapi grada (OpenFreeMap) → dosad (zrna po konkursima, 16. otvoreno) → tvoj red → kontakt. Kroz korake vodi diskretna linija tačaka na dnu, dugme u koraku, točkić, tastatura i prevlačenje prstom. Footer naslovne je poslednji korak; prijatelji fondacije su samo tamo i u footeru ostalih stranica. |
-| `/konkurs/` | Tekući konkurs: uslovi, koraci, dokumenta, info sesija, česta pitanja, prethodni konkursi |
+| `/konkurs/` | Tekući konkurs: uslovi, koraci, info sesija, česta pitanja, prethodni konkursi |
+| `/konkurs/prijava/` | Prijava preko sajta: 18 pitanja (svako obavezno), pregled PDF-a, slanje mejlom (Resend) |
 | `/projekti/` | Velike fotografije svih objavljenih projekata (položene na računaru, uspravne na telefonu), filter po konkursu |
 | `/projekti/[slug]/` | Bez headera: naslovna od ivice do ivice, priča, galerija kao u časopisu sa slajderom preko celog ekrana |
 | `/mapa/` | Mapa svih projekata preko celog ekrana, filter po konkursu, kartica projekta na klik |
@@ -103,17 +103,17 @@ cms/migrations/               migracije baze (Payload)
 cms/seed/                     uvoz 15 projekata sa starog sajta (`npm run seed`)
 proxy.ts                      next-intl rutiranje (ćirilica / latinica); /admin i /api preskače
 messages/sr.json              SAV tekst sajta (ćirilica)
-scripts/fetch-assets.mjs      preuzimanje konkursnih dokumenata sa starog sajta
 src/
   2-pages/                    sastavljanje stranica
   3-widgets/donation          izbor iznosa + IPS QR kod (client)
   3-widgets/project-wall      zid polaroida sa filterom (client)
   3-widgets/home-story        naslovna kao tok bez skrola: koraci, linija tačaka, mapa (MapLibre + OpenFreeMap), kartica projekta (client)
-  4-features/header, footer   footer: „Prijatelji fondacije“; „Made with ♥ by Jovan Samčović“ u posebnoj traci na samom dnu
+  4-features/header, footer   footer: „Prijatelji fondacije“; „Sajt izradio: Jovan Samčović“ (link na Viber) u posebnoj traci na samom dnu
   4-features/competition-note zakačena žuta cedulja sa odbrojavanjem
   4-features/project-card     polaroid
   5-entities/project          tip projekta; api/projects.ts čita objavljene projekte iz Payload-a
-  5-entities/competition      tekući konkurs (rok, iznosi, dokumenta) i arhiva
+  5-entities/competition      tekući konkurs (rok, iznosi) i arhiva
+  5-entities/application      prijava: polja, obavezni odgovori po koraku, odeljci za PDF
   5-entities/friend           prijatelji fondacije
   6-shared/config/site.ts     kontakt, mreže, podaci za uplatu i IPS QR
   6-shared/lib/translit.ts    ćirilica → latinica
@@ -123,8 +123,7 @@ src/
 
 <!-- ## Novi konkurs
 
-U `src/5-entities/competition/index.ts` promeniti `CURRENT_COMPETITION` (broj, rok, iznose,
-dokumenta), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json` (`Konkurs`, `Home`). -->
+U `src/5-entities/competition/index.ts` promeniti `CURRENT_COMPETITION` (broj, rok, iznose), a prethodni dodati u `ARCHIVE`. Tekst naslova je u `messages/sr.json` (`Konkurs`, `Home`). -->
 
 <!-- ## Pre objavljivanja: šta treba proveriti
 

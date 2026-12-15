@@ -48,7 +48,7 @@ export async function sendApplication(input: unknown, honeypot = ""): Promise<Su
 
   const data = sanitizeApplication(input);
   const missing = missingForSubmit(data);
-  if (missing.length) return { ok: false, error: missing.join(" ") };
+  if (missing.length) return { ok: false, error: missing[0] };
 
   const fileName = pdfFileName(data);
 

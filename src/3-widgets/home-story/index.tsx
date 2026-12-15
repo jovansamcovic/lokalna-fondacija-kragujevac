@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { Link } from "@/src/i18n/navigation";
 import { ORG } from "@/src/6-shared/config";
 import { DaysLeft } from "@/src/6-shared/ui/countdown";
-import { MadeWithLove } from "@/src/6-shared/ui/made-with-love";
+import { AuthorCredit } from "@/src/6-shared/ui/author-credit";
 
 import { useFitSteps, useFlow } from "./lib/use-flow";
 import type { StoryFriend, StoryProject, StoryRound } from "./model/types";
@@ -332,7 +332,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
           </div>
           {/* Potpis autora: skroz na dnu, odvojen od ostatka */}
           <p className="fl-credit">
-            <MadeWithLove heartClassName="text-[#c2324a]" />
+            <AuthorCredit label={foot("madeBy")} name={foot("author")} linkLabel={foot("authorLink")} />
           </p>
         </Step>
       </div>

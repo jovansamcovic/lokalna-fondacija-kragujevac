@@ -5,7 +5,7 @@ import { Link } from "@/src/i18n/navigation";
 import { FRIENDS } from "@/src/5-entities/friend";
 import { ORG } from "@/src/6-shared/config";
 import { inScript } from "@/src/6-shared/lib/translit";
-import { MadeWithLove } from "@/src/6-shared/ui/made-with-love";
+import { AuthorCredit } from "@/src/6-shared/ui/author-credit";
 
 export async function Footer() {
   const t = await getTranslations("Footer");
@@ -88,7 +88,7 @@ export async function Footer() {
       {/* Potpis autora: skroz na dnu, odvojen od ostatka footera */}
       <div className="border-t border-indigo/20 bg-peri-ink/25">
         <p className="ui-wrap m-0 py-4 text-center text-[13px] font-semibold">
-          <MadeWithLove heartClassName="text-[#c2324a]" />
+          <AuthorCredit label={t("madeBy")} name={t("author")} linkLabel={t("authorLink")} />
         </p>
       </div>
     </footer>
