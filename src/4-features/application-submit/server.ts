@@ -22,11 +22,11 @@ export type { SubmitResult };
 const failed = (code: string) =>
   `Нешто није у реду (${code}). Покушајте поново за минут или пошаљите пријаву на office@lfkg.rs.`;
 
-/** PDF za preuzimanje pre slanja (nacrt). */
-export async function draftApplicationPdf(input: unknown): Promise<PdfResult> {
+/** PDF za preuzimanje: pre slanja nacrt, posle slanja bez te oznake. */
+export async function draftApplicationPdf(input: unknown, { draft = true } = {}): Promise<PdfResult> {
   try {
     const data = sanitizeApplication(input);
-    const pdf = await renderApplicationPdf(data, { draft: true });
+    const pdf = await renderApplicationPdf(data, { draft });
     return { ok: true, fileName: pdfFileName(data), pdf };
   } catch (error) {
     console.error("[prijava] PDF nije napravljen", error);

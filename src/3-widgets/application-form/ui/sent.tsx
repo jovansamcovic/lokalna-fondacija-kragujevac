@@ -20,7 +20,7 @@ type Props = {
  */
 function SentEnvelope({ label }: { label: string }) {
   return (
-    <svg viewBox="0 0 346 200" role="img" aria-label={label} className="block w-full max-w-[460px] overflow-visible">
+    <svg viewBox="0 0 346 200" role="img" aria-label={label} className="block aspect-[346/200] h-auto w-full max-w-[460px] overflow-visible">
       <circle cx="292" cy="40" r="26" fill="var(--color-sun)" />
       <path className="pr-trail" d="M180 128 C 230 120, 250 90, 300 46" fill="none" stroke="var(--color-peri-ink)" strokeWidth="2.4" strokeLinecap="round" />
       <g className="pr-env">
@@ -71,17 +71,29 @@ export function ApplicationSent({ tx, headingId, headingRef, fileName, replyTo, 
         >
           {tx("Хвала!")} <em className="text-peri-ink not-italic">{tx("Ваша идеја је стигла.")}</em>
         </h1>
-        <div className="pr-to flex items-center gap-3 self-stretch rounded-[2px] bg-[#fffdf6] p-3 shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)] sm:self-start">
+        {/* Cela kartica je dugme: klik preuzima PDF prijave. */}
+        <button
+          type="button"
+          onClick={onDownload}
+          disabled={downloading}
+          aria-label={tx(`Преузми ${fileName}`)}
+          className="pr-to group flex items-center gap-3 self-stretch rounded-[2px] bg-[#fffdf6] p-3 text-left shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-indigo)] disabled:opacity-70 sm:self-start"
+        >
           <span className="grid h-9 w-7 shrink-0 place-items-end justify-center bg-indigo pb-1 text-[8px] font-extrabold text-cream" aria-hidden="true">
             PDF
           </span>
-          <span className="min-w-0 text-[13px]">
-            <span className="block truncate font-extrabold">{fileName}</span>
+          <span className="min-w-0 flex-1 text-[13px]">
+            <span className="block truncate font-extrabold underline decoration-indigo/30 underline-offset-3 group-hover:decoration-indigo">{fileName}</span>
             <span className="block text-indigo-700">
-              {tx(`стигло фондацији · одговор стиже на ${replyTo || "ваш мејл"}`)}
+              {downloading ? tx("Правим PDF…") : tx(`стигло фондацији · одговор стиже на ${replyTo || "ваш мејл"}`)}
             </span>
           </span>
-        </div>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[2px] bg-fog" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" />
+            </svg>
+          </span>
+        </button>
 
         <p className="m-0 mt-2 font-cond text-[13px] font-medium tracking-[0.14em] text-peri-ink uppercase">{tx("Шта следи")}</p>
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
@@ -96,22 +108,9 @@ export function ApplicationSent({ tx, headingId, headingRef, fileName, replyTo, 
           ))}
         </ol>
 
-        <div className="mt-3 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onDownload}
-            disabled={downloading}
-            className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-[2px] px-5 text-[15px] font-extrabold shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.25)] hover:shadow-[inset_0_0_0_1.5px_var(--color-indigo)] disabled:opacity-60 sm:flex-none"
-          >
-            {downloading ? tx("Правим PDF…") : `↓ ${tx("Твој PDF")}`}
-          </button>
-          <Link
-            href="/"
-            className="inline-flex min-h-[52px] flex-[1.3] items-center justify-center rounded-[2px] bg-indigo px-6 text-[15px] font-extrabold text-cream no-underline hover:bg-indigo-700 sm:flex-none"
-          >
-            {tx("На почетну")} →
-          </Link>
-        </div>
+        <Link href="/" className="mt-3 self-start text-[15px] font-semibold text-indigo-700 underline underline-offset-4 hover:text-indigo">
+          ← {tx("Назад на почетну")}
+        </Link>
       </div>
     </div>
   );
