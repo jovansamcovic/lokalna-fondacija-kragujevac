@@ -14,6 +14,8 @@ export const CURRENT_COMPETITION = {
   minProjects: 6,
   infoSession: "23. децембар",
   applyEmail: "office@lfkg.rs",
+  /** Prijava preko sajta (forma sa PDF-om). */
+  applyPath: "/konkurs/prijava",
   documents: [
     { label: "Отворен позив за иницијативе", file: "Отворен позив за иницијативе.docx" },
     { label: "Пријавни формулар", file: "Пријавни формулар.docx" },

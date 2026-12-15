@@ -8,7 +8,7 @@ export const SHARE_IMAGE = { url: "/og-image.png", width: 1200, height: 630 };
 
 const OG_LOCALE: Record<string, string> = { "sr-Cyrl": "sr_RS", "sr-Latn": "sr_RS" };
 
-type PageKey = "home" | "konkurs" | "projekti" | "mapa" | "oNama" | "podrzi";
+type PageKey = "home" | "konkurs" | "prijava" | "projekti" | "mapa" | "oNama" | "podrzi";
 
 type Options = {
   locale: string;

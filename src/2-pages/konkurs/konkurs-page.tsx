@@ -4,7 +4,7 @@ import { CompetitionFacts } from "@/src/4-features/competition-facts";
 import { ARCHIVE, CURRENT_COMPETITION, documentHref } from "@/src/5-entities/competition";
 import { ORG } from "@/src/6-shared/config";
 import { inScript } from "@/src/6-shared/lib/translit";
-import { buttonClass, ButtonLink } from "@/src/6-shared/ui/button";
+import { ButtonLink } from "@/src/6-shared/ui/button";
 import { JsonLd } from "@/src/6-shared/ui/json-ld";
 
 const STEP_COLORS = ["text-[#d97a3c]", "text-peri-ink", "text-[#6f9452]", "text-[#c39a1c]"];
@@ -40,9 +40,7 @@ export async function KonkursPage() {
             <h1 className="ui-h1">{t("title")}</h1>
             <p className="ui-lead">{t("lead")}</p>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={`mailto:${CURRENT_COMPETITION.applyEmail}`} className={buttonClass("dark")}>
-                {t("apply")} →
-              </a>
+              <ButtonLink href={CURRENT_COMPETITION.applyPath}>{t("apply")} →</ButtonLink>
               <a href="#dokumenta" className="font-bold underline underline-offset-4">
                 {t("docs")}
               </a>

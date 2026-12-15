@@ -10,6 +10,7 @@ const PAGES: Page[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/podrzi/", priority: 0.95, changeFrequency: "monthly" },
   { path: "/konkurs/", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/konkurs/prijava/", priority: 0.85, changeFrequency: "weekly" },
   { path: "/projekti/", priority: 0.8, changeFrequency: "monthly" },
   { path: "/mapa/", priority: 0.6, changeFrequency: "monthly" },
   { path: "/o-nama/", priority: 0.7, changeFrequency: "monthly" },

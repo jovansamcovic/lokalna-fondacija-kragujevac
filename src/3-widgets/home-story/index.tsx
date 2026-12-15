@@ -10,7 +10,7 @@ import { MadeWithLove } from "@/src/6-shared/ui/made-with-love";
 
 import { useFitSteps, useFlow } from "./lib/use-flow";
 import type { StoryFriend, StoryProject, StoryRound } from "./model/types";
-import { Monument } from "./ui/monument";
+import { Monument } from "@/src/6-shared/ui/monument";
 import { ProjectSheet } from "./ui/project-sheet";
 import { ProjectsMap } from "./ui/projects-map";
 
@@ -126,7 +126,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 <button type="button" onClick={next} className="fl-btn fl-dark">
                   {t("hero.cta")} →
                 </button>
-                <Link href="/konkurs" className="fl-plain">
+                <Link href="/konkurs/prijava" className="fl-plain">
                   {t("hero.apply")}
                 </Link>
               </div>
@@ -279,7 +279,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
               <article className="fl-choice bg-sun">
                 <h3>{t("choose.ideaTitle")}</h3>
                 <p>{t("choose.ideaText", { min: fmt.format(minRsd), max: fmt.format(maxRsd), date: deadlineLabel })}</p>
-                <Link href="/konkurs" className="fl-btn fl-dark">
+                <Link href="/konkurs/prijava" className="fl-btn fl-dark">
                   {t("choose.apply")} →
                 </Link>
               </article>
