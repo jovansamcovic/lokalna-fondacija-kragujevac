@@ -159,18 +159,9 @@ export function ApplicationForm() {
 
   const downloadPdf = () =>
     startDownload(async () => {
+      setError("");
       const result = await downloadApplicationPdf(data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      const bytes = Uint8Array.from(atob(result.base64), (char) => char.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = result.fileName;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      if (!result.ok) setError(result.error);
     });
 
   const send = () => {

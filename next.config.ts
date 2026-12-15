@@ -21,9 +21,10 @@ const OLD_ROUTES: [string, string][] = [
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
-  // Fontovi za PDF prijave i znak za mejl (server action na stranici prijave ih čita sa diska).
+  // Fontovi za PDF prijave i znak za mejl: API rute prijave ih čitaju sa diska, pa moraju u serversku funkciju.
   outputFileTracingIncludes: {
-    "/[locale]/konkurs/prijava": ["./assets/pdf-fonts/**", "./public/brand/lfkg-znak.png"],
+    "/api/prijava": ["./assets/pdf-fonts/**", "./public/brand/lfkg-znak.png"],
+    "/api/prijava/pdf": ["./assets/pdf-fonts/**", "./public/brand/lfkg-znak.png"],
   },
   images: {
     // Fotografije projekata: Vercel Blob u produkciji, Payload API (/api/media/file/…) lokalno.
