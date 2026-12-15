@@ -37,7 +37,7 @@ const hasNumber = (value: string) => /\d/.test(value);
 
 /**
  * Šta nedostaje u prijavi, po koracima. Sve što Пријавни формулар traži je obavezno;
- * jedino nije: sajt/mreže, tačno mesto i dodatne napomene uz izabrane odgovore.
+ * jedino nije: naziv grupe, sajt/mreže, tačno mesto i dodatne napomene uz izabrane odgovore.
  * Forma ne pušta dalje dok korak nije popunjen, a server proverava sve isto pre slanja.
  */
 export function applicationProblems(data: ApplicationData): Problem[] {
@@ -72,7 +72,6 @@ export function applicationProblems(data: ApplicationData): Problem[] {
 
   // 2 · TIM
   if (!data.oblik) add("oblik", "Изаберите да ли сте неформална група или удружење.");
-  else if (!filled(data.grupa, 2)) add("oblik", "Упишите како се зовете (група или удружење).");
   if (!data.trajanje) add("trajanje", "Изаберите колико дуго радите заједно.");
   if (data.oblik === ASSOCIATION) {
     if (!hasNumber(data.b2025) || !hasNumber(data.b2026))

@@ -120,7 +120,7 @@ export const STEPS: Step[] = [
     q: "Ко сте ви?",
     hint: "Не морате бити регистровани.",
     options: FORMS.map(([form]) => form),
-    extra: { key: "grupa", placeholder: "Како се зовете? Нпр. Комшије из Станова" },
+    extra: { key: "grupa", placeholder: "Назив групе, ако га имате (није обавезно)" },
   },
   { type: "choice", id: "trajanje", part: 1, key: "trajanje", q: "Колико дуго радите заједно?", hint: "Изабери једно.", options: DURATIONS.map(([form]) => form) },
   { type: "money", id: "money", part: 1, q: "", hint: "" },

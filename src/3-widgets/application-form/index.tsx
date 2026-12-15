@@ -123,12 +123,24 @@ export function ApplicationForm() {
     setError("");
     setBlocked("");
     setStep(next);
-    requestAnimationFrame(() => {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      top.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      heading.current?.focus({ preventScroll: true });
-    });
   };
+
+  // Posle promene koraka (i kad je novi ekran već iscrtan) vrati se na vrh pitanja.
+  // Ranije se skrolovalo pre iscrtavanja, pa je posle slanja (dugačak pregled → kratko „Хвала“)
+  // stranica ostajala na dnu, na footeru.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const box = top.current;
+    if (box) {
+      const y = box.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, y), behavior: "auto" });
+    }
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
 
   /** Šta sprečava „Даље“ na ovom koraku (prazno = može dalje): svako pitanje mora biti popunjeno. */
   const gate = (target: Step): string => ("id" in target ? stepProblem(data, target.id) : "");

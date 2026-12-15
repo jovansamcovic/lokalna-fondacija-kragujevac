@@ -26,9 +26,9 @@ export const isAssociation = (data: ApplicationData) => data.oblik === ASSOCIATI
 /** Nosilac projekta: naziv grupe ili udruženja, a ako ga nema, kontakt osoba. */
 export const applicantName = (data: ApplicationData) => data.grupa.trim() || data.ime.trim();
 
-/** „Комшије из Станова“ → „prijava-komsije-iz-stanova.pdf“; bez naziva: „prijava-nosilac-projekta.pdf“. */
+/** PDF se zove po kontakt osobi: „Марија Петровић“ → „prijava-marija-petrovic.pdf“; bez imena: „prijava-nosilac-projekta.pdf“. */
 export function pdfFileName(data: ApplicationData): string {
-  const slug = translit(applicantName(data))
+  const slug = translit(data.ime.trim())
     .toLowerCase()
     .replace(/đ/g, "dj")
     .normalize("NFD")
