@@ -1,3 +1,3 @@
-// Slanje prijave (server actions): PDF u formatu Prijavnog formulara + mejl fondaciji.
-export { downloadApplicationPdf, submitApplication } from "./actions";
-export type { PdfResult, SubmitResult } from "./actions";
+// Slanje prijave: klijentske funkcije. Serverski deo (PDF + mejl) je u ./server, a poziva ga app/api/prijava.
+export { downloadApplicationPdf, submitApplication } from "./api";
+export type { SubmitResult } from "./api";
