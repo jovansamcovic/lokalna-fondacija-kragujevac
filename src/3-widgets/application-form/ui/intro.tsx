@@ -25,7 +25,7 @@ const STICKERS = [
   { bg: "bg-sun", tag: "ЕКИПА", big: "3+", text: "особе у тиму, или удружење", icon: ICONS.team, rotate: "-rotate-2" },
   { bg: "bg-peri", tag: "ОДРАСЛИ", big: "18+", text: "бар један члан тима", icon: ICONS.adult, rotate: "rotate-[1.5deg]" },
   { bg: "bg-leaf", tag: "НОВАЦ", big: "50–110", text: "хиљада динара за идеју", icon: ICONS.money, rotate: "rotate-[1.2deg]" },
-  { bg: "bg-orange", tag: "ВРЕМЕ", big: "~15", text: "минута, може и из више пута", icon: ICONS.time, rotate: "-rotate-[1.6deg]" },
+  { bg: "bg-orange", tag: "ВРЕМЕ", big: "~8", text: "минута, може и из више пута", icon: ICONS.time, rotate: "-rotate-[1.6deg]" },
 ] as const;
 
 /** Prvi ekran prijave: kratak naslov, uslovi kao nalepnice, dugme. */
@@ -46,7 +46,7 @@ export function ApplicationIntro({ tx, headingId, headingRef, hasDraft, onStart,
           {tx("Имаш идеју за свој крај?")} <em className="text-peri-ink not-italic">{tx("Пријави је.")}</em>
         </h1>
         <p className="m-0 max-w-[32em] text-[clamp(15px,1.4vw,18px)] leading-[1.55] font-medium text-indigo-700">
-          {tx("18 кратких питања, као квиз. На крају видиш PDF пријаве и шаљеш га фондацији једним кликом.")}
+          {tx("18 кратких питања, као квиз. На крају провериш одговоре и шаљеш пријаву фондацији једним кликом.")}
         </p>
         <div className="mt-2 hidden flex-wrap items-center gap-x-6 gap-y-3 lg:flex">
           <StartButtons tx={tx} hasDraft={hasDraft} onStart={onStart} onResume={onResume} />
