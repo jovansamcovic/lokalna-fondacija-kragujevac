@@ -1179,3 +1179,102 @@ html.story-lock {
     animation-delay: 0s !important;
   }
 }
+
+/* ── Stranica projekta: pokret ───────────────────────────────────────────── */
+
+/* Naslovna fotografija polako „sleće“ pri otvaranju. */
+.pj-kenburns {
+  animation: pj-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pj-zoom {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+.pj-fade {
+  animation: st-fade 0.8s ease 0.5s both;
+}
+
+/* Tanka linija na dnu naslovne: „ima još ispod“. */
+.pj-scroll {
+  transform-origin: top;
+  animation: pj-scroll 2.2s cubic-bezier(0.6, 0, 0.3, 1) 1.2s infinite both;
+}
+@keyframes pj-scroll {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* Podaci i tekst ulaze jedan za drugim. */
+.pj-rise > * {
+  animation: st-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  opacity: 0;
+  transform: translateY(14px);
+}
+.pj-rise > :nth-child(2) { animation-delay: 0.08s; }
+.pj-rise > :nth-child(3) { animation-delay: 0.16s; }
+.pj-rise > :nth-child(4) { animation-delay: 0.24s; }
+
+/* Fotografije galerije i blok „sledeći“ ulaze dok se skroluje (gde pregledač to podržava). */
+@supports (animation-timeline: view()) {
+  .pj-reveal {
+    animation: pj-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  @keyframes pj-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(48px) scale(0.97);
+    }
+  }
+
+  .pj-next .pj-next-img {
+    animation: pj-parallax linear both;
+    animation-timeline: view();
+  }
+  @keyframes pj-parallax {
+    from { transform: scale(1.18) translateY(-6%); }
+    to { transform: scale(1.18) translateY(6%); }
+  }
+
+  .pj-next .pj-next-title {
+    animation: pj-title linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+  @keyframes pj-title {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+}
+
+.pj-next-arrow {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pj-next:hover .pj-next-arrow,
+.pj-next:focus-visible .pj-next-arrow {
+  transform: translateX(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-kenburns,
+  .pj-fade,
+  .pj-scroll,
+  .pj-rise > *,
+  .pj-reveal,
+  .pj-next .pj-next-img,
+  .pj-next .pj-next-title {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .pj-scroll {
+    display: none;
+  }
+}
