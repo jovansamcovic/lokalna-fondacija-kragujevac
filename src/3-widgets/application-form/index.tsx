@@ -17,7 +17,6 @@ import {
   missingForSubmit,
   stepProblem,
   MONTHS,
-  pdfFileName,
   THEME_ICONS,
   wordCount,
   type ApplicationData,
@@ -208,7 +207,7 @@ export function ApplicationForm() {
   const q = current.type === "money" ? moneyQuestion.q : isQuestion ? current.q : "";
   const hint = current.type === "money" ? moneyQuestion.hint : isQuestion ? current.hint : "";
 
-  const nextLabel = step === 0 ? "Крећемо" : step === QUESTION_COUNT ? "Направи PDF пријаву" : step === REVIEW_STEP ? "Пошаљи пријаву" : "Даље";
+  const nextLabel = step === 0 ? "Крећемо" : step === QUESTION_COUNT ? "Погледај пријаву" : step === REVIEW_STEP ? "Пошаљи пријаву" : "Даље";
 
   return (
     <section className="ui-sec !pt-8 sm:!pt-12" aria-labelledby={`${ids}-q`}>
@@ -593,33 +592,11 @@ export function ApplicationForm() {
           <div className="flex flex-col gap-5">
             <p className="ui-kicker !mb-0">{tx("Преглед пре слања")}</p>
             <h1 id={`${ids}-q`} ref={heading} tabIndex={-1} className="ui-h2 outline-none">
-              {tx("Ово је ваша пријава.")} <em>{tx("Да ли је све тачно?")}</em>
+              {tx("Ваши одговори.")} <em>{tx("Да ли је све тачно?")}</em>
             </h1>
             <p className="m-0 text-[17px] leading-[1.55] text-indigo-700">
-              {tx("Овакав PDF шаљемо фондацији, у формату њиховог Пријавног формулара. Ако треба нешто да промените, кликните „Измени“.")}
+              {tx("Прођите још једном кроз пријаву. Ако треба нешто да промените, кликните „Измени“. Кад пошаљете, PDF пријаве можете да преузмете.")}
             </p>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] bg-white p-3.5 shadow-[inset_0_0_0_1.5px_rgba(36,22,110,0.12)]">
-              <span className="flex min-w-0 items-center gap-3">
-                <span
-                  className="grid h-11 w-9 shrink-0 place-items-end justify-center bg-indigo pb-1.5 text-[10px] font-extrabold text-cream"
-                  aria-hidden="true"
-                >
-                  PDF
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-bold">{pdfFileName(data)}</span>
-                  <span className="block text-[13px] text-indigo-700">{tx("А4 · Пријавни формулар ЛФКГ")}</span>
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={downloadPdf}
-                disabled={downloading}
-                className="min-h-11 px-2 text-[15px] font-bold underline underline-offset-4 disabled:opacity-60"
-              >
-                {downloading ? tx("Правим PDF…") : tx("Преузми PDF")}
-              </button>
-            </div>
             {problems.length > 0 && (
               <div className="flex flex-col gap-2 rounded-[2px] bg-sun/45 p-4" role="alert">
                 <p className="m-0 text-[16px] font-extrabold">
