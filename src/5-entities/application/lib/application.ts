@@ -41,16 +41,6 @@ export function pdfFileName(data: ApplicationData): string {
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
-/** Šta još fali da bi prijava smela da se pošalje (prazno = sve je u redu). */
-export function missingForSubmit(data: ApplicationData): string[] {
-  const missing: string[] = [];
-  if (!data.adult) missing.push("Бар један члан тима мора имати 18 или више година.");
-  if (!data.ime.trim()) missing.push("Упишите име контакт особе.");
-  if (!isEmail(data.mejl)) missing.push("Упишите исправан мејл контакт особе.");
-  if (!data.tel.trim()) missing.push("Упишите број телефона контакт особе.");
-  return missing;
-}
-
 // ————————————————————————————————————————————————
 // Odeljci prijave: isti podaci za pregled u formi i za PDF, pa izgledaju isto.
 // ————————————————————————————————————————————————

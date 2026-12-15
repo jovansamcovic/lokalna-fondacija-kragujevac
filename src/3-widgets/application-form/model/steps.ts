@@ -9,13 +9,15 @@ import {
   TARGET_GROUPS,
   THEMES,
   type ListKey,
+  type StepId,
   type TextKey,
 } from "@/src/5-entities/application";
 
 /** Delovi prijave (traka napretka i natpis iznad pitanja). */
 export const PARTS = ["Идеја", "Ваш тим", "Контакт"] as const;
 
-type Base = { part: 0 | 1 | 2; q: string; hint: string };
+/** id: koji deo provere (applicationProblems) pripada ovom koraku. */
+type Base = { id: StepId; part: 0 | 1 | 2; q: string; hint: string };
 
 export type Step =
   | { type: "intro" }
@@ -46,9 +48,10 @@ export type QuestionStep = Extract<Step, { q: string }>;
 export const STEPS: Step[] = [
   { type: "intro" },
   // 1 · IDEJA
-  { type: "text", part: 0, key: "naziv", q: "Како се зове ваша идеја?", hint: "Кратко, као наслов.", placeholder: "Нпр. Клупе и хлад у дворишту школе", rows: 1 },
+  { type: "text", id: "naziv", part: 0, key: "naziv", q: "Како се зове ваша идеја?", hint: "Кратко, као наслов.", placeholder: "Нпр. Клупе и хлад у дворишту школе", rows: 1 },
   {
     type: "text",
+    id: "sazetak",
     part: 0,
     key: "sazetak",
     q: "Испричај идеју укратко",
@@ -58,10 +61,11 @@ export const STEPS: Step[] = [
     rows: 7,
     maxWords: 350,
   },
-  { type: "choice", part: 0, key: "tema", q: "Која је главна тема?", hint: "Изабери једну, ону која највише одговара.", options: THEMES.map(([form]) => form), icons: true },
-  { type: "place", part: 0, q: "Из ког сте краја?", hint: "Изабери насеље или село, или почни да куцаш." },
+  { type: "choice", id: "tema", part: 0, key: "tema", q: "Која је главна тема?", hint: "Изабери једну, ону која највише одговара.", options: THEMES.map(([form]) => form), icons: true },
+  { type: "place", id: "kraj", part: 0, q: "Из ког сте краја?", hint: "Изабери насеље или село, или почни да куцаш." },
   {
     type: "text",
+    id: "zajednica",
     part: 0,
     key: "zajednica",
     q: "Какав је ваш крај и шта му фали?",
@@ -71,6 +75,7 @@ export const STEPS: Step[] = [
   },
   {
     type: "multi",
+    id: "ciljna",
     part: 0,
     key: "ciljna",
     q: "Коме ће бити боље?",
@@ -80,6 +85,7 @@ export const STEPS: Step[] = [
   },
   {
     type: "text",
+    id: "promena",
     part: 0,
     key: "promena",
     q: "Шта ће бити другачије кад завршите?",
@@ -87,9 +93,10 @@ export const STEPS: Step[] = [
     placeholder: "Нпр. Деца ће за одмор имати хлад и где да седну и читају…",
     rows: 5,
   },
-  { type: "plan", part: 0, q: "Како ћете то урадити?", hint: "Напиши кораке редом и месец. Све треба да буде готово до 31. августа 2027." },
+  { type: "plan", id: "plan", part: 0, q: "Како ћете то урадити?", hint: "Напиши кораке редом и месец. Све треба да буде готово до 31. августа 2027." },
   {
     type: "multi",
+    id: "ukljuc",
     part: 0,
     key: "ukljuc",
     q: "Како ћете укључити друге?",
@@ -99,6 +106,7 @@ export const STEPS: Step[] = [
   },
   {
     type: "budget",
+    id: "budget",
     part: 0,
     q: "Шта вам треба и колико кошта?",
     hint: "Сваки трошак у свом реду, највише 10. Не мора тачно до динара. Хонорари за чланове тима нису дозвољени.",
@@ -106,6 +114,7 @@ export const STEPS: Step[] = [
   // 2 · TIM
   {
     type: "choice",
+    id: "oblik",
     part: 1,
     key: "oblik",
     q: "Ко сте ви?",
@@ -113,10 +122,11 @@ export const STEPS: Step[] = [
     options: FORMS.map(([form]) => form),
     extra: { key: "grupa", placeholder: "Како се зовете? Нпр. Комшије из Станова" },
   },
-  { type: "choice", part: 1, key: "trajanje", q: "Колико дуго радите заједно?", hint: "Изабери једно.", options: DURATIONS.map(([form]) => form) },
-  { type: "money", part: 1, q: "", hint: "" },
+  { type: "choice", id: "trajanje", part: 1, key: "trajanje", q: "Колико дуго радите заједно?", hint: "Изабери једно.", options: DURATIONS.map(([form]) => form) },
+  { type: "money", id: "money", part: 1, q: "", hint: "" },
   {
     type: "text",
+    id: "nastanak",
     part: 1,
     key: "nastanak",
     q: "Како сте се скупили?",
@@ -124,9 +134,10 @@ export const STEPS: Step[] = [
     placeholder: "Нпр. Сви живимо у истој улици и стално причамо да нам фали…",
     rows: 5,
   },
-  { type: "team", part: 1, q: "Причај нам о тиму", hint: "Колико вас је, чиме се бавите и како се договарате." },
+  { type: "team", id: "team", part: 1, q: "Причај нам о тиму", hint: "Колико вас је, чиме се бавите и како се договарате." },
   {
     type: "text",
+    id: "ponos",
     part: 1,
     key: "ponos",
     q: "На шта сте поносни?",
@@ -135,9 +146,10 @@ export const STEPS: Step[] = [
     rows: 5,
   },
   // 3 · KONTAKT
-  { type: "contact", part: 2, q: "Коме да се јавимо?", hint: "Особа која ће читати мејл и јављати се на телефон." },
+  { type: "contact", id: "contact", part: 2, q: "Коме да се јавимо?", hint: "Особа која ће читати мејл и јављати се на телефон." },
   {
     type: "multi",
+    id: "cuo",
     part: 2,
     key: "cuo",
     q: "Како сте чули за конкурс?",

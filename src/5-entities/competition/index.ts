@@ -1,6 +1,6 @@
 /**
  * Konkursi fondacije. Tekuci konkurs je CURRENT_COMPETITION; kad se otvori novi,
- * dovoljno je promeniti ovaj objekat (rok, iznos, dokumenta) i dodati stari u ARCHIVE.
+ * dovoljno je promeniti ovaj objekat (rok, iznos) i dodati stari u ARCHIVE.
  */
 export const CURRENT_COMPETITION = {
   number: 3,
@@ -16,18 +16,7 @@ export const CURRENT_COMPETITION = {
   applyEmail: "office@lfkg.rs",
   /** Prijava preko sajta (forma sa PDF-om). */
   applyPath: "/konkurs/prijava",
-  documents: [
-    { label: "Отворен позив за иницијативе", file: "Отворен позив за иницијативе.docx" },
-    { label: "Пријавни формулар", file: "Пријавни формулар.docx" },
-    { label: "Како попунити формулар", file: "Како попунити формулар.docx" },
-    { label: "Често постављана питања", file: "Често постављана питања.docx" },
-  ],
 } as const;
-
-/** Dokumenta su u public/dokumenta/konkurs-3/ (npm run assets ih preuzima sa starog sajta). */
-export function documentHref(file: string): string {
-  return `/dokumenta/konkurs-${CURRENT_COMPETITION.number}/${encodeURIComponent(file)}`;
-}
 
 export const ARCHIVE = [
   {

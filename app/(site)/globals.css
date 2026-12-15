@@ -1118,3 +1118,64 @@ html.story-lock {
   line-height: 1.75;
 }
 }
+
+/* ————————————————————————————————————————————————
+   Prijava poslata (src/3-widgets/application-form/ui/sent.tsx):
+   PDF sklizne u kovertu → preklop se zatvori → koverta odleti ka suncu → kvačica.
+   ———————————————————————————————————————————————— */
+.pr-sent .pr-letter {
+  animation: pr-letter 0.9s 0.2s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+.pr-sent .pr-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: pr-flap 0.45s 1.05s ease-in both;
+}
+.pr-sent .pr-env {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pr-env 1s 1.7s cubic-bezier(0.5, 0, 0.7, 0.4) both;
+}
+.pr-sent .pr-trail {
+  stroke-dasharray: 6 7;
+  animation: pr-trail 1s 1.75s ease-out both;
+}
+.pr-sent .pr-ok {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pr-ok 0.6s 2.6s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.pr-sent .pr-to {
+  animation: pr-to 0.5s 2.9s ease both;
+}
+@keyframes pr-letter {
+  from { transform: translateY(-78px); }
+  to { transform: none; }
+}
+@keyframes pr-flap {
+  from { transform: scaleY(-1); }
+  to { transform: none; }
+}
+@keyframes pr-env {
+  0% { transform: none; opacity: 1; }
+  15% { transform: translate(-8px, 6px) rotate(3deg); }
+  100% { transform: translate(170px, -120px) rotate(-14deg) scale(0.25); opacity: 0; }
+}
+@keyframes pr-trail {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes pr-ok {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes pr-to {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-sent * {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}

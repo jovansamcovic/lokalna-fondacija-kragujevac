@@ -1,6 +1,9 @@
 /** Autor sajta, za „Made with ♥ by …“ u footeru. */
 export const AUTHOR = "Jovan Samčović";
 
+/** Viber autora sajta (link „Сајт израдио“ u footeru). */
+export const AUTHOR_VIBER = "+381691104996";
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lfkg.rs";
 
 export const ORG = {
