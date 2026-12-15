@@ -19,13 +19,13 @@ export async function submitApplication(data: ApplicationData, website = ""): Pr
   }
 }
 
-/** Preuzima nacrt PDF-a (app/api/prijava/pdf) i nudi ga kao fajl. */
-export async function downloadApplicationPdf(data: ApplicationData): Promise<{ ok: true } | { ok: false; error: string }> {
+/** Preuzima PDF prijave (app/api/prijava/pdf) i nudi ga kao fajl; posle slanja bez oznake „нацрт“. */
+export async function downloadApplicationPdf(data: ApplicationData, { sent = false } = {}): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const response = await fetch("/api/prijava/pdf/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data }),
+      body: JSON.stringify({ data, sent }),
     });
     if (!response.ok) {
       const result = (await response.json().catch(() => null)) as { error?: string } | null;

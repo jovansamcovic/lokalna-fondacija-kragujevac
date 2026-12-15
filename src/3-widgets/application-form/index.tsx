@@ -168,7 +168,7 @@ export function ApplicationForm() {
   const downloadPdf = () =>
     startDownload(async () => {
       setError("");
-      const result = await downloadApplicationPdf(data);
+      const result = await downloadApplicationPdf(data, { sent: current.type === "thanks" });
       if (!result.ok) setError(result.error);
     });
 
