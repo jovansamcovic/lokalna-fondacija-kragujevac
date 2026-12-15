@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -61,11 +62,16 @@ export default async function Page({ params }: PageProps) {
   const number = (i: number) => String(i + 1).padStart(2, "0");
   const photo = project.photo?.url ?? project.photoMobile?.url ?? null;
   const absolutePhoto = photo && (photo.startsWith("http") ? photo : `${SITE_URL}${photo}`);
-  // Jedan jasan smer napred (veliki blok), prethodni samo kao diskretan link ispod.
+  // Tiha traka na kraju: prethodni i sledeći iste težine, sa malim sličicama.
   const nextIndex = (index + 1) % all.length;
   const prevIndex = (index - 1 + all.length) % all.length;
-  const next = all.length > 1 ? all[nextIndex] : null;
-  const prev = all.length > 2 ? all[prevIndex] : null;
+  const neighbours =
+    all.length > 1
+      ? [
+          { project: all[prevIndex], i: prevIndex, label: t("prevProject"), dir: "prev" as const },
+          ...(all.length > 2 ? [{ project: all[nextIndex], i: nextIndex, label: t("next"), dir: "next" as const }] : []),
+        ]
+      : [];
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -168,56 +174,59 @@ export default async function Page({ params }: PageProps) {
 
       <ProjectGallery photos={project.gallery} title={project.title} />
 
-      {next && (
-        <nav aria-label={t("other")}>
-          <Link
-            href={`/projekti/${next.slug}`}
-            className={`pj-next group relative block h-[64svh] min-h-[380px] overflow-hidden text-white no-underline lg:h-[78svh] ${COLORS[nextIndex % COLORS.length]}`}
-          >
-            <ArtImage
-              desktop={next.photo ?? next.photoMobile ?? fallbackPhoto(nextIndex).desktop}
-              mobile={next.photoMobile ?? next.photo ?? fallbackPhoto(nextIndex).desktop}
-              alt=""
-              sizes={{ desktop: "100vw", mobile: "100vw" }}
-              className="pj-next-img"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" aria-hidden="true" />
-            <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 px-5 pb-7 sm:px-10 lg:pb-12">
-              <span className="flex min-w-0 flex-col gap-2">
-                <span className="font-cond text-[12px] tracking-[0.16em] uppercase tabular-nums opacity-90">
-                  {t("nextProject")} · {number(nextIndex)} / {String(all.length).padStart(2, "0")}
-                </span>
-                <span className="pj-next-title font-alt text-[clamp(26px,4.2vw,52px)] leading-[1.05] font-extrabold [overflow-wrap:anywhere]">
-                  {next.title}
-                </span>
-                {next.summary && (
-                  <span className="hidden max-w-[52ch] text-[15px] font-medium opacity-85 sm:block">{next.summary}</span>
-                )}
-              </span>
-              <span
-                className="pj-next-arrow grid h-14 w-14 shrink-0 place-items-center rounded-[2px] bg-cream text-indigo lg:h-16 lg:w-16"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
+      {neighbours.length > 0 && (
+        <nav aria-label={t("other")} className="px-5 pb-10 sm:px-10 lg:pb-24">
+          <div className="flex items-center justify-between gap-6 border-t border-indigo/15 pt-3 lg:pt-4">
+            <span className="font-cond text-[12px] tracking-[0.14em] text-slate uppercase tabular-nums">
+              {t("other")}
+              <span className="lg:hidden">
+                {" · "}
+                {number(index)} / {String(all.length).padStart(2, "0")}
               </span>
             </span>
-          </Link>
-
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-5 text-[14px] sm:px-10">
-            {prev ? (
-              <Link href={`/projekti/${prev.slug}`} className="group flex min-h-11 min-w-0 items-center gap-2 text-slate no-underline">
-                <span className="transition-transform group-hover:-translate-x-1" aria-hidden="true">←</span>
-                <span className="font-cond text-[12px] tracking-[0.14em] uppercase">{t("prevProject")}</span>
-                <span className="truncate font-semibold text-indigo group-hover:underline">{prev.title}</span>
-              </Link>
-            ) : (
-              <span />
+            {all.length <= 24 && (
+              <span aria-hidden="true" className="pj-dots hidden items-center gap-2 lg:flex">
+                {all.map((item, i) => (
+                  <span key={item.slug} className={i === index ? "pj-dot-on" : "pj-dot"} style={{ "--d": `${i * 0.04}s` } as CSSProperties} />
+                ))}
+              </span>
             )}
-            <Link href="/projekti" className="flex min-h-11 items-center font-semibold text-indigo">
+            <Link href="/projekti" className="flex min-h-11 items-center text-[14px] font-semibold text-indigo">
               {t("back")}
             </Link>
+          </div>
+          {all.length <= 24 && (
+            <span aria-hidden="true" className="pj-dots flex items-center gap-1.5 pt-1.5 pb-3.5 lg:hidden">
+              {all.map((item, i) => (
+                <span key={item.slug} className={i === index ? "pj-dot-on" : "pj-dot"} style={{ "--d": `${i * 0.04}s` } as CSSProperties} />
+              ))}
+            </span>
+          )}
+          <div className="grid lg:mt-7 lg:grid-cols-2 lg:gap-10">
+            {neighbours.map(({ project: other, i, label, dir }) => (
+              <Link
+                key={dir}
+                href={`/projekti/${other.slug}`}
+                className={`pj-row group flex items-center gap-4 border-t border-indigo/10 py-3 text-indigo no-underline last:border-b lg:gap-5 lg:border-0 lg:py-0 lg:last:border-b-0 ${dir === "next" ? "lg:flex-row-reverse lg:text-right" : ""}`}
+              >
+                <span className={`relative block h-16 w-16 shrink-0 overflow-hidden lg:h-28 lg:w-28 ${COLORS[i % COLORS.length]}`}>
+                  <ArtImage
+                    desktop={other.photo ?? other.photoMobile ?? fallbackPhoto(i).desktop}
+                    mobile={other.photoMobile ?? other.photo ?? fallbackPhoto(i).mobile}
+                    alt=""
+                    sizes={{ desktop: "112px", mobile: "64px" }}
+                    className="transition-transform duration-500 group-hover:scale-[1.08]"
+                  />
+                </span>
+                <span className={`flex min-w-0 flex-col gap-1 lg:gap-1.5 ${dir === "next" ? "lg:items-end" : ""}`}>
+                  <span className="font-cond text-[12px] tracking-[0.14em] text-slate uppercase">
+                    {dir === "prev" && <span className="pj-arrow pj-arrow-back inline-block">←</span>} {label}{" "}
+                    {dir === "next" && <span className="pj-arrow inline-block">→</span>}
+                  </span>
+                  <span className="text-[16px] font-bold [overflow-wrap:anywhere] lg:text-[20px]">{other.title}</span>
+                </span>
+              </Link>
+            ))}
           </div>
         </nav>
       )}

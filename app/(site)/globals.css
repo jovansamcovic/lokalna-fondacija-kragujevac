@@ -1232,34 +1232,48 @@ html.story-lock {
     }
   }
 
-  .pj-next .pj-next-img {
-    animation: pj-parallax linear both;
-    animation-timeline: view();
-  }
-  @keyframes pj-parallax {
-    from { transform: scale(1.18) translateY(-6%); }
-    to { transform: scale(1.18) translateY(6%); }
-  }
+}
 
-  .pj-next .pj-next-title {
-    animation: pj-title linear both;
-    animation-timeline: view();
-    animation-range: entry 20% cover 45%;
+/* Traka „Još projekata“: tačkice iskaču redom, trenutni projekat se razvuče u crticu. */
+.pj-dot,
+.pj-dot-on {
+  display: block;
+  height: 6px;
+  background: var(--color-indigo);
+}
+.pj-dot {
+  width: 6px;
+  border-radius: 50%;
+  opacity: 0.22;
+  animation: pj-dot 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both;
+}
+.pj-dot-on {
+  width: 18px;
+  border-radius: 2px;
+  animation: pj-dot-on 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both;
+}
+@keyframes pj-dot {
+  from {
+    opacity: 0;
+    transform: scale(0);
   }
-  @keyframes pj-title {
-    from {
-      opacity: 0;
-      transform: translateY(32px);
-    }
+}
+@keyframes pj-dot-on {
+  from {
+    width: 6px;
   }
 }
 
-.pj-next-arrow {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+.pj-arrow {
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.pj-next:hover .pj-next-arrow,
-.pj-next:focus-visible .pj-next-arrow {
-  transform: translateX(6px);
+.pj-row:hover .pj-arrow,
+.pj-row:focus-visible .pj-arrow {
+  transform: translateX(4px);
+}
+.pj-row:hover .pj-arrow-back,
+.pj-row:focus-visible .pj-arrow-back {
+  transform: translateX(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1268,8 +1282,8 @@ html.story-lock {
   .pj-scroll,
   .pj-rise > *,
   .pj-reveal,
-  .pj-next .pj-next-img,
-  .pj-next .pj-next-title {
+  .pj-dot,
+  .pj-dot-on {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
