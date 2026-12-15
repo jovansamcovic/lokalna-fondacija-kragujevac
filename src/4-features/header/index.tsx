@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Link, usePathname } from "@/src/i18n/navigation";
 import { buttonClass } from "@/src/6-shared/ui/button";
@@ -22,6 +22,22 @@ export function Header() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  // Dok je mobilni meni otvoren: stranica ispod se ne skroluje, Escape ga zatvara.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   // Stranica projekta nema header: naslovna fotografija ide od ivice do ivice.
   if (/^\/projekti\/[^/]+\/?$/.test(pathname)) return null;
 
@@ -36,11 +52,11 @@ export function Header() {
       <header className="sticky top-0 z-50 bg-cream/92 backdrop-blur-md">
         <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-10">
           <Link href="/" aria-label={t("homeLabel")} className="flex items-center gap-3 no-underline">
-            <Image src="/brand/lfkg-znak.png" alt="" width={48} height={48} priority className="h-12 w-12" />
-            <span className="font-alt text-[14px] leading-[1.05] font-extrabold text-[#1f2128]">
+            <Image src="/brand/lfkg-znak.png" alt="" width={48} height={48} priority className="h-10 w-10 sm:h-12 sm:w-12" />
+            <span className="font-alt text-[12px] leading-[1.1] font-bold text-[#1f2128] sm:text-[14px] sm:leading-[1.05] sm:font-extrabold">
               {locale === "sr-Latn" ? "Lokalna fondacija" : "Локална фондација"}
               <br />
-              <span className="text-[20px]">{locale === "sr-Latn" ? "Kragujevac" : "Крагујевац"}</span>
+              <span className="text-[16px] sm:text-[20px]">{locale === "sr-Latn" ? "Kragujevac" : "Крагујевац"}</span>
             </span>
           </Link>
 
@@ -97,16 +113,29 @@ export function Header() {
         </div>
 
         {open && (
-          <nav id="mobilni-meni" aria-label={t("navLabel")} className="border-t border-indigo/10 bg-cream px-5 pb-6 lg:hidden">
-            <ul className="m-0 flex list-none flex-col p-0">
-              {[...NAV, { key: "podrzi", href: "/podrzi" } as const].map((item) => (
+          <nav
+            id="mobilni-meni"
+            aria-label={t("navLabel")}
+            className="absolute inset-x-0 top-full h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain bg-cream px-5 pt-8 pb-10 lg:hidden"
+          >
+            <ul className="m-0 flex list-none flex-col gap-6 p-0">
+              {NAV.map((item) => (
                 <li key={item.key}>
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block border-b border-indigo/10 py-4 font-alt text-[22px] font-extrabold no-underline"
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className="group flex flex-col gap-1 no-underline"
                   >
-                    {item.key === "podrzi" ? t("cta") : t(`nav.${item.key}`)}
+                    <span
+                      className={[
+                        "text-[24px] leading-tight font-semibold tracking-[-0.01em]",
+                        isActive(item.href) ? "text-indigo underline decoration-orange decoration-2 underline-offset-[6px]" : "text-indigo group-hover:text-peri-ink",
+                      ].join(" ")}
+                    >
+                      {t(`nav.${item.key}`)}
+                    </span>
+                    <span className="text-[13px] font-medium text-[#5f5b75]">{t(`navHint.${item.key}`)}</span>
                   </Link>
                 </li>
               ))}
