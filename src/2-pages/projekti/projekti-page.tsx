@@ -1,5 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { CompetitionSwitch } from "@/src/4-features/competition-switch";
+import { isCompetitionOpen } from "@/src/5-entities/competition";
 import { ProjectWall } from "@/src/3-widgets/project-wall";
 import { getProjects, summarize } from "@/src/5-entities/project/api/projects";
 import { inScript } from "@/src/6-shared/lib/translit";
@@ -22,9 +24,11 @@ export async function ProjektiPage() {
 
       <section className="pb-[clamp(56px,9vw,112px)]">
         <div className="ui-wrap">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2px] bg-sun p-8 sm:p-12">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2px] bg-sun p-8 sm:p-10">
             <h2 className="ui-h2 max-w-[640px]">{t("nextTitle")}</h2>
-            <ButtonLink href="/konkurs">{t("nextCta")} →</ButtonLink>
+            <ButtonLink href="/konkurs">
+              <CompetitionSwitch initial={isCompetitionOpen()} open={t("nextCta")} closed={t("nextCtaClosed")} /> →
+            </ButtonLink>
           </div>
         </div>
       </section>

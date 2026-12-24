@@ -20,17 +20,17 @@ export async function Footer() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           {/* Kontakt */}
           <div>
-            <p className="m-0 font-hand text-[clamp(26px,2.6vw,34px)] text-cream">{t("kicker")}</p>
+            <p className="m-0 font-hand text-[clamp(24px,2.2vw,30px)] text-cream">{t("kicker")}</p>
             <a
               href={`mailto:${ORG.email}`}
-              className="mt-2 inline-block font-alt text-[clamp(26px,4.4vw,52px)] leading-[1.05] font-extrabold tracking-[-0.025em] break-all text-indigo no-underline hover:text-cream sm:break-normal"
+              className="mt-2 inline-block font-alt text-[clamp(26px,3.2vw,42px)] leading-[1.05] font-extrabold tracking-[-0.025em] break-all text-indigo no-underline hover:text-cream sm:break-normal"
             >
               {ORG.email}
             </a>
             <div className="mt-10 grid grid-cols-2 gap-8 sm:max-w-[420px]">
               <nav aria-label={t("nav")}>
-                <h2 className="ui-kicker !text-indigo/70">{t("nav")}</h2>
-                <ul className="m-0 flex list-none flex-col gap-2 p-0 font-bold">
+                <h2 className="ui-kicker !text-indigo">{t("nav")}</h2>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] font-semibold">
                   <li><Link href="/konkurs">{nav("nav.konkurs")}</Link></li>
                   <li><Link href="/projekti">{nav("nav.projekti")}</Link></li>
                   <li><Link href="/mapa">{nav("nav.mapa")}</Link></li>
@@ -39,8 +39,8 @@ export async function Footer() {
                 </ul>
               </nav>
               <div>
-                <h2 className="ui-kicker !text-indigo/70">{t("follow")}</h2>
-                <ul className="m-0 flex list-none flex-col gap-2 p-0 font-bold">
+                <h2 className="ui-kicker !text-indigo">{t("follow")}</h2>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px] font-semibold">
                   <li><a href={ORG.instagram} target="_blank" rel="noopener">Instagram</a></li>
                   <li><a href={ORG.facebook} target="_blank" rel="noopener">Facebook</a></li>
                   <li><a href={ORG.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
@@ -51,15 +51,15 @@ export async function Footer() {
 
           {/* Prijatelji fondacije */}
           <section aria-labelledby="prijatelji">
-            <h2 id="prijatelji" className="ui-kicker !text-indigo/70">
+            <h2 id="prijatelji" className="ui-kicker !text-indigo">
               {t("friends")}
             </h2>
             <ul className="m-0 grid list-none grid-cols-1 gap-x-6 p-0 sm:grid-cols-2">
               {friends.map((friend) => {
                 const inner = (
                   <>
-                    <span className="block font-alt text-[16px] leading-tight font-extrabold">{friend.name}</span>
-                    <span className="mt-0.5 block text-[13px] leading-snug font-medium text-indigo-700">{friend.role}</span>
+                    <span className="block font-alt text-[15px] leading-tight font-bold">{friend.name}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug font-medium text-indigo">{friend.role}</span>
                   </>
                 );
                 return (
@@ -87,7 +87,7 @@ export async function Footer() {
 
       {/* Potpis autora: skroz na dnu, odvojen od ostatka footera */}
       <div className="border-t border-indigo/20 bg-peri-ink/25">
-        <p className="ui-wrap m-0 py-4 text-center text-[13px] font-semibold">
+        <p className="ui-wrap my-0 py-4 text-center text-[13px] font-semibold">
           <AuthorCredit label={t("madeBy")} name={t("author")} linkLabel={t("authorLink")} />
         </p>
       </div>

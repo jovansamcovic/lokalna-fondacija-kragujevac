@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Link } from "@/src/i18n/navigation";
+import { useCompetitionOpen } from "@/src/5-entities/competition/lib/use-competition-open";
 import { ORG } from "@/src/6-shared/config";
 import { DaysLeft } from "@/src/6-shared/ui/countdown";
 import { AuthorCredit } from "@/src/6-shared/ui/author-credit";
@@ -21,6 +22,8 @@ type Props = {
   projects: StoryProject[];
   friends: StoryFriend[];
   rounds: StoryRound[];
+  /** Da li su prijave trajale kad je stranica izgrađena; u pregledaču se proverava uživo. */
+  openAtBuild: boolean;
   minRsd: number;
   maxRsd: number;
   deadline: string;
@@ -85,7 +88,7 @@ function Step({
  * Naslovna kao čist tok bez skrolovanja: sedam koraka, svaki ceo na ekranu, sa jednom mišlju.
  * Kroz korake vodi diskretna linija tačaka na dnu. Poslednji korak je kontakt (footer).
  */
-export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline, deadlineLabel }: Props) {
+export function HomeStory({ projects, friends, rounds, openAtBuild, minRsd, maxRsd, deadline, deadlineLabel }: Props) {
   const t = useTranslations("Story");
   const common = useTranslations("Common");
   const foot = useTranslations("Footer");
@@ -93,6 +96,11 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
   const names = t.raw("nav") as string[];
   const { current, visit, go } = useFlow(names.length, stage);
   useFitSteps(stage);
+
+  const accepting = useCompetitionOpen(openAtBuild);
+  // Mapa (biblioteka i pločice) se učitava tek kad se posetilac približi njenom koraku, i onda ostaje.
+  const [mapReady, setMapReady] = useState(false);
+  if (current >= 2 && !mapReady) setMapReady(true);
 
   const [amount, setAmount] = useState(1000);
   const [selected, setSelected] = useState<StoryProject | null>(null);
@@ -115,19 +123,19 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
           <div className="fl-inner fl-two">
             <div className="fl-txt">
               <p className="fl-live">
-                <span aria-hidden="true" />
-                {t("hero.live")} · <DaysLeft deadline={deadline} />
+                <span aria-hidden="true" className={accepting ? "" : "!animate-none !bg-slate/50"} />
+                {accepting ? t("hero.live") : t("hero.closedLive")} · <DaysLeft deadline={deadline} />
               </p>
               <h1 id="fl-naslov" className="fl-h1">
-                {t("hero.titleA")} <em>{t("hero.titleB")}</em>
+                {t("hero.titleA")} <em>{accepting ? t("hero.titleB") : t("hero.closedTitleB")}</em>
               </h1>
               <p className="fl-lead">{t("hero.lead")}</p>
               <div className="fl-row">
                 <button type="button" onClick={next} className="fl-btn fl-dark">
                   {t("hero.cta")} →
                 </button>
-                <Link href="/konkurs/prijava" className="fl-plain">
-                  {t("hero.apply")}
+                <Link href={accepting ? "/konkurs/prijava" : "/projekti"} className="fl-plain">
+                  {accepting ? t("hero.apply") : t("hero.closedApply")}
                 </Link>
               </div>
             </div>
@@ -188,6 +196,11 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 <small> {common("rsd")}</small>
               </span>
             </div>
+            <div className="fl-row">
+              <Link href={`/podrzi?iznos=${amount}`} className="fl-btn fl-dark">
+                {t("double.donate", { amount: fmt.format(amount) })} →
+              </Link>
+            </div>
           </div>
         </Step>
 
@@ -202,7 +215,11 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
               <p className="fl-lead">{t("map.text")}</p>
             </div>
             <div className="fl-art">
-              <ProjectsMap projects={projects} onSelect={setSelected} className="fl-map" />
+              {mapReady ? (
+                <ProjectsMap projects={projects} onSelect={setSelected} className="fl-map" />
+              ) : (
+                <div className="fl-map bg-[#eceee6]" />
+              )}
             </div>
           </div>
         </Step>
@@ -259,7 +276,13 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                   <p>
                     {common("competition", { number: open.number })}
                     <small>
-                      {t("rounds.open")} · <DaysLeft deadline={deadline} />
+                      {accepting ? (
+                        <>
+                          {t("rounds.open")} · <DaysLeft deadline={deadline} />
+                        </>
+                      ) : (
+                        t("rounds.closed")
+                      )}
                     </small>
                   </p>
                 </div>
@@ -278,15 +301,26 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
             <div className="fl-choices">
               <article className="fl-choice bg-sun">
                 <h3>{t("choose.ideaTitle")}</h3>
-                <p>{t("choose.ideaText", { min: fmt.format(minRsd), max: fmt.format(maxRsd), date: deadlineLabel })}</p>
-                <Link href="/konkurs/prijava" className="fl-btn fl-dark">
-                  {t("choose.apply")} →
-                </Link>
+                {accepting ? (
+                  <>
+                    <p>{t("choose.ideaText", { min: fmt.format(minRsd), max: fmt.format(maxRsd), date: deadlineLabel })}</p>
+                    <Link href="/konkurs/prijava" className="fl-btn fl-dark">
+                      {t("choose.apply")} →
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <p>{t("choose.closedText")}</p>
+                    <a href={ORG.instagram} target="_blank" rel="noopener" className="fl-btn fl-dark">
+                      {t("choose.closedCta")} ↗
+                    </a>
+                  </>
+                )}
               </article>
               <article className="fl-choice bg-peri">
                 <h3>{t("choose.giveTitle")}</h3>
                 <p>{t("choose.giveText")}</p>
-                <Link href="/podrzi" className="fl-btn bg-sun">
+                <Link href={`/podrzi?iznos=${amount}`} className="fl-btn bg-sun">
                   {t("choose.donate")} →
                 </Link>
               </article>
@@ -326,7 +360,7 @@ export function HomeStory({ projects, friends, rounds, minRsd, maxRsd, deadline,
                 </ul>
               </section>
             </div>
-            <p className="fl-legal">
+            <p className="fl-legal" suppressHydrationWarning>
               {foot("copyright", { year: new Date().getFullYear() })} · {foot("illustration")}
             </p>
           </div>

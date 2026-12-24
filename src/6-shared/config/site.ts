@@ -23,9 +23,12 @@ export const ORG = {
  * Podaci za uplatu. Isti su kao u NBS IPS QR kodu sa starog sajta (lfkg.rs/donors).
  * QR kod se pravi u pregledaču za iznos koji donator izabere.
  */
+const ACCOUNT = "340000100036683870";
+
 export const PAYMENT = {
-  account: "340000100036683870",
-  accountDisplay: "340-0000100036683-70",
+  account: ACCOUNT,
+  /** Za prikaz i kopiranje: banka (3) – broj partije (13) – kontrolni broj (2). Izvodi se iz ACCOUNT, da se nikad ne raziđu. */
+  accountDisplay: `${ACCOUNT.slice(0, 3)}-${ACCOUNT.slice(3, 16)}-${ACCOUNT.slice(16)}`,
   recipient: "Lokalna fondacija KG",
   purpose: "Donacija",
   paymentCode: "287",

@@ -1,7 +1,7 @@
 import { getLocale } from "next-intl/server";
 
 import { HomeStory, type StoryProject, type StoryRound } from "@/src/3-widgets/home-story";
-import { ARCHIVE, CURRENT_COMPETITION } from "@/src/5-entities/competition";
+import { ARCHIVE, CURRENT_COMPETITION, isCompetitionOpen } from "@/src/5-entities/competition";
 import { FRIENDS } from "@/src/5-entities/friend";
 import { getProjects } from "@/src/5-entities/project/api/projects";
 import { inScript } from "@/src/6-shared/lib/translit";
@@ -48,6 +48,7 @@ export async function HomePage() {
       projects={projects}
       friends={inScript(locale, FRIENDS)}
       rounds={rounds}
+      openAtBuild={isCompetitionOpen()}
       minRsd={CURRENT_COMPETITION.minRsd}
       maxRsd={CURRENT_COMPETITION.maxRsd}
       deadline={CURRENT_COMPETITION.deadline}

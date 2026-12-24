@@ -13,6 +13,7 @@ type Props = {
 /**
  * Kartica projekta u okviru (paspartu): fotografija uvučena u svetlu podlogu, tanka bela
  * linija oko nje. Na računaru položena 4:3, na telefonu uspravna 4:5. Ispod: broj i mesto, naziv.
+ * Bez fotografije: ploča u boji fondacije sa velikim rednim brojem.
  * Hover: slika se lagano uveća i zatamni, narandžasta linija se razvuče po dnu, naziv se podvuče.
  */
 export function ProjectCard({ project, number, headingLevel = "h3" }: Props) {
@@ -31,6 +32,14 @@ export function ProjectCard({ project, number, headingLevel = "h3" }: Props) {
             sizes={{ desktop: "(min-width: 1360px) 420px, 31vw", mobile: "(min-width: 640px) 48vw, 100vw" }}
             className="transition-transform duration-700 ease-out group-hover:scale-105"
           />
+          {!hasPhoto && (
+            <span
+              className="absolute bottom-3 left-5 font-cond text-[clamp(88px,9vw,132px)] leading-none font-bold tracking-[-0.02em] text-[#fffdf8]"
+              aria-hidden="true"
+            >
+              {number}
+            </span>
+          )}
           <span className="absolute inset-0 bg-indigo/[0.18] opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
           <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-orange transition-[width] duration-500 ease-out group-hover:w-full" aria-hidden="true" />
         </span>
@@ -44,7 +53,7 @@ export function ProjectCard({ project, number, headingLevel = "h3" }: Props) {
           <span className="font-cond text-[11px] tracking-[0.12em] text-peri-ink uppercase">
             {number} · {project.place}
           </span>
-          <Heading className="m-0 font-alt text-[18px] leading-snug font-bold underline-offset-4 group-hover:underline lg:text-[17px]">
+          <Heading className="m-0 font-alt text-[18px] leading-snug font-semibold underline-offset-4 group-hover:underline lg:text-[17px]">
             {project.title}
           </Heading>
         </span>

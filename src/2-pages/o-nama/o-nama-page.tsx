@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { LatestProjects } from "@/src/4-features/latest-projects";
 import { inScript } from "@/src/6-shared/lib/translit";
 import { ButtonLink } from "@/src/6-shared/ui/button";
 
@@ -22,7 +23,7 @@ export async function ONamaPage() {
             <p className="ui-kicker">{t("kicker")}</p>
             <h1 className="ui-h1">{t("title")}</h1>
             <p className="ui-lead">{t("lead")}</p>
-            <p className="mt-6 mb-0 max-w-[34em] font-hand text-[28px] leading-[1.25] text-peri-ink">{t("circle")}</p>
+            <p className="mt-6 mb-0 max-w-[34em] font-hand text-[24px] leading-[1.25] text-peri-ink">{t("circle")}</p>
           </div>
           <figure className="m-0 mx-auto w-full max-w-[380px]">
             <Image
@@ -46,11 +47,11 @@ export async function ONamaPage() {
         <div className="ui-wrap grid gap-4 lg:grid-cols-3">
           <div className="ui-card">
             <p className="ui-kicker">{t("missionTitle")}</p>
-            <p className="m-0 text-[19px] leading-[1.55] font-semibold">{t("mission")}</p>
+            <p className="m-0 text-[17px] leading-[1.55] font-medium">{t("mission")}</p>
           </div>
           <div className="ui-card">
             <p className="ui-kicker">{t("visionTitle")}</p>
-            <p className="m-0 text-[19px] leading-[1.55] font-semibold">{t("vision")}</p>
+            <p className="m-0 text-[17px] leading-[1.55] font-medium">{t("vision")}</p>
           </div>
           <div className="ui-card">
             <p className="ui-kicker">{t("valuesTitle")}</p>
@@ -68,17 +69,20 @@ export async function ONamaPage() {
         </div>
       </section>
 
+      {/* PROJEKTI */}
+      <LatestProjects title={t("latestTitle")} />
+
       {/* OBLASTI */}
-      <section className="ui-sec">
+      <section className="ui-sec !pt-0">
         <div className="ui-wrap">
           <h2 className="ui-h2">{t("areasTitle")}</h2>
           <p className="ui-lead">{t("areasLead")}</p>
-          <ul className="m-0 mt-12 grid list-none gap-x-10 gap-y-9 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 mt-9 grid list-none gap-x-10 gap-y-9 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {areas.map((area, index) => (
               <li key={area.name} className="border-t border-indigo/15 pt-6">
                 <span aria-hidden="true" className={`mb-4 block h-3 w-3 rounded-full ${AREA_DOTS[index % AREA_DOTS.length]}`} />
                 <h3 className="ui-h3">{area.name}</h3>
-                <p className="mt-2 mb-0 text-[16px] leading-[1.6] text-indigo-700">{area.text}</p>
+                <p className="mt-2 mb-0 text-[15px] leading-[1.6] text-indigo-700">{area.text}</p>
               </li>
             ))}
           </ul>
@@ -100,8 +104,8 @@ export async function ONamaPage() {
                   <span className="absolute top-6 bottom-[-28px] w-px bg-indigo/20 [li:last-child_&]:hidden" />
                 </span>
                 <div>
-                  <p className="ui-num m-0 text-[22px] text-peri-ink">{item.date}</p>
-                  <p className="mt-1.5 mb-0 text-[17px] leading-[1.55]">{item.text}</p>
+                  <p className="ui-num m-0 text-[18px] text-peri-ink">{item.date}</p>
+                  <p className="mt-1.5 mb-0 text-[16px] leading-[1.55]">{item.text}</p>
                 </div>
               </li>
             ))}
@@ -112,7 +116,7 @@ export async function ONamaPage() {
       {/* POZIV */}
       <section className="ui-sec">
         <div className="ui-wrap">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2px] bg-sun p-8 sm:p-12">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2px] bg-sun p-8 sm:p-10">
             <h2 className="ui-h2 max-w-[620px]">{t("cta")}</h2>
             <div className="flex flex-wrap gap-3">
               <ButtonLink href="/podrzi">{inScript(locale, "Донирај")} →</ButtonLink>
