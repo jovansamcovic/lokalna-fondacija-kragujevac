@@ -20,6 +20,7 @@ export function ProjectGallery({ photos, title }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
 
   const count = order.length;
@@ -36,6 +37,14 @@ export function ProjectGallery({ photos, title }: Props) {
       if (event.key === "Escape") close();
       if (event.key === "ArrowRight") go(1);
       if (event.key === "ArrowLeft") go(-1);
+      // Tab kruži samo kroz dugmad slajdera, ne kroz stranicu ispod.
+      if (event.key === "Tab") {
+        const buttons = [...(dialogRef.current?.querySelectorAll<HTMLElement>("button") ?? [])].filter((el) => el.offsetParent !== null);
+        if (buttons.length === 0) return;
+        const at = buttons.indexOf(document.activeElement as HTMLElement);
+        event.preventDefault();
+        buttons[(at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -82,6 +91,7 @@ export function ProjectGallery({ photos, title }: Props) {
 
       {current && open !== null && (
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={t("dialog", { title })}

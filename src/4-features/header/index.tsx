@@ -22,6 +22,9 @@ export function Header() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  // Projekti i mapa idu od ivice do ivice, pa i header prati njihovu širinu.
+  const wide = isActive("/projekti") || isActive("/mapa");
+
   // Dok je mobilni meni otvoren: stranica ispod se ne skroluje, Escape ga zatvara.
   useEffect(() => {
     if (!open) return;
@@ -50,7 +53,7 @@ export function Header() {
         {t("skip")}
       </a>
       <header className="sticky top-0 z-50 bg-cream/92 backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-10">
+        <div className={`ui-bar flex h-[76px] items-center justify-between gap-4 ${wide ? "ui-bar-wide" : ""}`}>
           <Link href="/" aria-label={t("homeLabel")} className="flex items-center gap-3 no-underline">
             <Image src="/brand/lfkg-znak.png" alt="" width={48} height={48} priority className="h-10 w-10 sm:h-12 sm:w-12" />
             <span className="font-alt text-[12px] leading-[1.1] font-bold text-[#1f2128] sm:text-[14px] sm:leading-[1.05] sm:font-extrabold">
@@ -60,7 +63,7 @@ export function Header() {
             </span>
           </Link>
 
-          <nav aria-label={t("navLabel")} className="hidden items-center gap-8 text-[16px] font-semibold lg:flex">
+          <nav aria-label={t("navLabel")} className="hidden items-center gap-8 text-[15px] font-semibold lg:flex">
             {NAV.map((item) => (
               <Link
                 key={item.key}
@@ -94,7 +97,7 @@ export function Header() {
                 </Link>
               ))}
             </nav>
-            <Link href="/podrzi" className={buttonClass("orange", "min-h-12 px-6 max-sm:hidden")}>
+            <Link href="/podrzi" className={buttonClass("orange", "!min-h-11 !px-5 max-sm:hidden")}>
               {t("cta")}
             </Link>
             <button

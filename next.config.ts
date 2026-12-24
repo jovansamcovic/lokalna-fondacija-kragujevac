@@ -31,6 +31,21 @@ const nextConfig: NextConfig = {
     remotePatterns: [new URL("https://*.public.blob.vercel-storage.com/**")],
     localPatterns: [{ pathname: "/api/media/file/**" }, { pathname: "/**", search: "" }],
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      // Fontovi se ne menjaju: pregledač ih ne preuzima ponovo.
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
+  },
   async redirects() {
     return OLD_ROUTES.flatMap(([source, destination]) => [
       { source, destination, permanent: true },

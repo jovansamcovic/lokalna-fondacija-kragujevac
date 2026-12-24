@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { localizedPath, routing } from "@/src/i18n/routing";
+import { isCompetitionOpen } from "@/src/5-entities/competition";
 import { ORG, SITE_URL } from "@/src/6-shared/config";
 
 export const SHARE_IMAGE = { url: "/og-image.png", width: 1200, height: 630 };
@@ -36,7 +37,10 @@ export async function pageMetadata({ locale, path, page, title, description, ima
   const t = await getTranslations({ locale, namespace: "Metadata" });
   const siteName = t("siteName");
   const finalTitle = title ?? t(`${page ?? "home"}.title`);
-  const finalDescription = description ?? t(`${page ?? "home"}.description`);
+  // Posle roka opis u pretrazi više ne kaže da je konkurs otvoren.
+  const closedKey = `${page ?? "home"}.descriptionClosed`;
+  const pageDescription = !isCompetitionOpen() && t.has(closedKey) ? t(closedKey) : t(`${page ?? "home"}.description`);
+  const finalDescription = description ?? pageDescription;
   const images = image
     ? [{ url: image, alt: finalTitle }]
     : [{ ...SHARE_IMAGE, alt: t("imageAlt") }];

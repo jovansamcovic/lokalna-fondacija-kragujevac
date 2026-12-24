@@ -41,7 +41,7 @@ export function ApplicationIntro({ tx, headingId, headingRef, hasDraft, onStart,
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
-          className="m-0 font-alt text-[clamp(30px,3.6vw,48px)] leading-[1.08] font-extrabold tracking-[-0.025em] text-balance outline-none"
+          className="m-0 font-alt text-[clamp(28px,3.4vw,46px)] leading-[1.1] font-bold tracking-[-0.025em] text-balance outline-none"
         >
           {tx("Имаш идеју за свој крај?")} <em className="text-peri-ink not-italic">{tx("Пријави је.")}</em>
         </h1>

@@ -129,7 +129,7 @@ U `src/5-entities/competition/index.ts` promeniti `CURRENT_COMPETITION` (broj, r
 
 - [ ] **Sedmi projekat prvog konkursa**: na starom sajtu nema spiska, pa je mural u Zorana Đinđića 6 stavljen u 1. konkurs. Proveriti.
 - [ ] **Druga dva projekta drugog konkursa** („Društvene igre za mlade“ i „Dan udomljavanja“) nemaju vest ni fotografiju.
-- [ ] **Podaci za uplatu**: preuzeti iz IPS QR koda sa lfkg.rs/donors (račun 340-0000100036683-70, primalac „Lokalna fondacija KG“, šifra 287). Skenirati novi QR jednom bankarskom aplikacijom pre objave.
+- [ ] **Podaci za uplatu**: preuzeti iz IPS QR koda sa lfkg.rs/donors (račun 340-0001000366838-70, primalac „Lokalna fondacija KG“, šifra 287). Skenirati novi QR jednom bankarskom aplikacijom pre objave.
 - [ ] **Prijatelji fondacije** (`src/5-entities/friend`): dopuniti, dodati linkove ili logotipe.
 - [ ] **Logo**: u `public/brand/` je PNG izrezan iz objave; zameniti originalnim SVG-om ako postoji.
 - [ ] **Koordinate projekata** (*Tačka na mapi* u adminu): Bubanjska česma i „Objektivno” su na obali jezera Bubanj, mural kod Zorana Đinđića 6, školsko dvorište kod OŠ „Jovan Popović” (Kralja Milana IV 14), a Šljivovac i Drača u centru sela. Česmu i mural proveriti na licu mesta i po potrebi pomeriti za nekoliko desetina metara. Projekti bez mesta (ceo grad, Rudnik, Kancelarija za mlade) nemaju pin.

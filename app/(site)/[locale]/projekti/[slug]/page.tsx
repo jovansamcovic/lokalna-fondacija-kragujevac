@@ -108,7 +108,7 @@ export default async function Page({ params }: PageProps) {
       />
 
       <header
-        className={`relative overflow-hidden ${photo ? "h-[86svh] min-h-[460px] lg:h-[92svh]" : "h-[56svh] min-h-[340px] lg:h-[66svh]"} ${COLORS[index % COLORS.length]}`}
+        className={`relative overflow-hidden ${photo ? "h-[86svh] min-h-[460px] lg:h-[92svh]" : "h-[44svh] min-h-[300px] lg:h-[52svh]"} ${COLORS[index % COLORS.length]}`}
       >
         {photo ? (
           <ArtImage
@@ -121,6 +121,14 @@ export default async function Page({ params }: PageProps) {
           />
         ) : (
           <ArtImage {...fallbackPhoto(index)} alt="" sizes={{ desktop: "100vw", mobile: "100vw" }} eager className="pj-kenburns" />
+        )}
+        {!photo && (
+          <span
+            className="pj-fade absolute bottom-4 left-5 font-cond text-[clamp(140px,24vw,320px)] leading-[0.9] font-bold tracking-[-0.03em] text-[#fffdf8] sm:left-10"
+            aria-hidden="true"
+          >
+            {number(index)}
+          </span>
         )}
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/35 to-transparent" aria-hidden="true" />
         <span className="pj-scroll absolute bottom-5 left-1/2 h-10 w-px -translate-x-1/2 bg-white/70" aria-hidden="true" />
@@ -159,7 +167,7 @@ export default async function Page({ params }: PageProps) {
         <div className="pj-rise max-w-[680px] min-w-0 flex-[999_1_560px] [overflow-wrap:anywhere]">
           <h1 className="m-0 font-alt text-[22px] leading-tight font-extrabold lg:text-[26px]">{project.title}</h1>
           <p className="mt-2 mb-0 text-[16px] font-semibold text-slate lg:text-[17px]">{project.summary}</p>
-          <div className="ui-text mt-7 text-[16px] leading-[1.75] text-indigo-700 lg:mt-9 lg:text-[18px]">
+          <div className="ui-text mt-7 text-[16px] leading-[1.75] text-indigo-700 lg:mt-9 lg:text-[17px]">
             <RichText data={project.body} disableContainer />
             {project.link && (
               <p>

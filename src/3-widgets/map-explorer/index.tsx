@@ -42,7 +42,7 @@ export function MapExplorer({ projects }: { projects: MapProject[] }) {
       <div className="absolute top-3 left-3 flex max-w-[calc(100%-72px)] flex-col gap-1 bg-cream px-4 py-3 shadow-[0_4px_20px_rgba(36,22,110,0.1)] sm:top-6 sm:left-8 sm:w-[300px] sm:gap-2.5 sm:p-6">
         <p className="ui-kicker !m-0 !text-[11px] sm:!text-[12px]">{t("kicker")}</p>
         <h1 className="m-0 font-alt text-[17px] leading-tight font-extrabold sm:text-[24px]">{t("title")}</h1>
-        <p className="m-0 hidden font-hand text-[22px] leading-none text-orange sm:block">{t("hint")}</p>
+        <p className="m-0 hidden font-hand text-[22px] leading-none text-peri-ink sm:block">{t("hint")}</p>
         <div role="group" aria-label={t("filterLabel")} className="flex flex-wrap gap-x-4 sm:mt-1 sm:border-t sm:border-indigo/10">
           {options.map((option) => (
             <button

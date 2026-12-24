@@ -13,6 +13,12 @@ import { JsonLd } from "@/src/6-shared/ui/json-ld";
 
 type LocaleParams = { params: Promise<{ locale: string }> };
 
+/** Stranice se osvežavaju bar na sat, da rok konkursa i datumi ne zastare i bez novog deploy-a. */
+export const revalidate = 3600;
+
+/** Samo tekst koji koriste klijentske komponente; ostalo se iscrta na serveru i ne šalje se dvaput. */
+const CLIENT_NAMESPACES = ["Common", "Header", "Footer", "Story", "Projekti", "Podrzi", "Mapa", "Gallery", "Error"] as const;
+
 export const viewport: Viewport = {
   themeColor: "#f8f5ec",
 };
@@ -52,7 +58,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   if (!hasLocale(routing.locales, locale)) notFound();
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const all = await getMessages();
+  const messages = Object.fromEntries(CLIENT_NAMESPACES.map((key) => [key, all[key]]));
 
   return (
     <html lang={locale}>
